@@ -24,7 +24,7 @@ export function PrintfulPanel({ status, franchises, categories }: { status: Stat
         <h2>1. Connect</h2>
         <p style={{ margin: 0 }}>Token: <b>{status.token ? "saved" : "not set"}</b> · Printful store: <b>{status.storeId || "automatic"}</b></p>
         <p className="adm-hint" style={{ margin: 0 }}>In Printful: developers.printful.com/tokens, create a private token for this store (it needs orders, store products and webhooks). Paste it here only; it is stored on the server and never shown again.</p>
-        <label style={{ display: "grid", gap: 4 }}>Printful API token<input className="adm-in" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder={status.token ? "•••••••• (leave blank to keep)" : ""} /></label>
+        <label style={{ display: "grid", gap: 4 }}>Printful API token<input className="adm-in" type="password" name="api-key-no-autofill" autoComplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other" value={token} onChange={(e) => setToken(e.target.value)} placeholder={status.token ? "•••••••• (leave blank to keep)" : ""} /></label>
         {stores.length > 1 ? <label style={{ display: "grid", gap: 4 }}>Which Printful store?<select className="adm-in" value={storeId} onChange={(e) => setStoreId(e.target.value)}><option value="">Choose…</option>{stores.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></label>
           : <label style={{ display: "grid", gap: 4 }}>Store id (optional)<input className="adm-in" value={storeId} onChange={(e) => setStoreId(e.target.value)} /><small style={{ opacity: 0.7 }}>Not needed for a token made for one store.</small></label>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
