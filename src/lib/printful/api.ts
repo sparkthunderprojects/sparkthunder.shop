@@ -39,7 +39,7 @@ export class Printful {
         if (!res.ok) {
           let msg = text.slice(0, 300);
           try { const j = JSON.parse(text); msg = j.error?.message ?? j.result ?? j.error ?? msg; if (typeof msg !== "string") msg = JSON.stringify(msg).slice(0, 300); } catch { /* keep the raw text */ }
-          throw new PrintfulError(res.status === 401 ? "Printful rejected the token. Check it is correct and has not expired." : res.status === 403 ? `Printful says this token is not allowed to do that: ${msg}` : `Printful said ${res.status}: ${msg}`, res.status, false);
+          throw new PrintfulError(res.status === 401 ? `Printful rejected the token (${msg}). Check it is correct, has not expired, and was made for this store.` : res.status === 403 ? `Printful says this token is not allowed to do that: ${msg}` : `Printful said ${res.status}: ${msg}`, res.status, false);
         }
         return (text ? JSON.parse(text) : {}) as T;
       } catch (e) {
@@ -53,6 +53,19 @@ export class Printful {
 
   /** The stores this token can see (a store token sees only its own). Also proves the token works. */
   async stores() { return (await this.call<{ result: PfStore[] }>("GET", "/stores")).result ?? []; }
+
+  /**
+   * Prove the token works. Account-wide tokens can list stores; a token made for one store usually cannot, so for those we make a small
+   * call it is allowed to make instead (one store product). Returns the stores when Printful lists them, otherwise an empty list.
+   */
+  async verify(): Promise<PfStore[]> {
+    try { return await this.stores(); }
+    catch (e) {
+      if (!(e instanceof PrintfulError) || (e.status !== 401 && e.status !== 403)) throw e;
+      await this.call("GET", "/store/products?offset=0&limit=1"); // throws a clear error if the token is really wrong
+      return [];
+    }
+  }
 
   /** Every sync product in the store (all pages). */
   async listProducts(): Promise<PfSyncProductSummary[]> {

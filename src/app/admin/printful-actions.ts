@@ -31,10 +31,10 @@ export async function connectPrintfulAction(input: { token: string; storeId: str
     const token = input.token.trim(), existing = await getStoreSecrets(storeId);
     const use = token || existing.printfulToken;
     if (!use) return { ok: false, error: "Paste your Printful token." };
-    const stores = await new Printful(use).stores(); // proves the token works
+    const stores = await new Printful(use, input.storeId.trim() || existing.printfulStoreId).verify(); // proves the token works
     let pfStore = input.storeId.trim() || existing.printfulStoreId;
     if (!pfStore && stores.length === 1) pfStore = String(stores[0].id);
-    if (pfStore && !stores.some((s) => String(s.id) === pfStore)) return { ok: false, error: "That store id is not visible to this Printful token." };
+    if (pfStore && stores.length && !stores.some((s) => String(s.id) === pfStore)) return { ok: false, error: "That store id is not visible to this Printful token." };
     const svc = serviceClient(storeId);
     if (!svc) return { ok: false, error: dbSetupProblem() };
     const { error } = await svc.from("store_secrets").upsert({ store_id: storeId, ...(token ? { printful_token: token } : {}), printful_store_id: pfStore }, { onConflict: "store_id" });
@@ -64,8 +64,8 @@ export async function testPrintfulAction(): Promise<R<{ stores: string[] }>> {
   try {
     await requireAdminAction("settings");
     const { api } = await client();
-    const stores = await api.stores();
-    return { ok: true, stores: stores.map((s) => `${s.name} (${s.id})`) };
+    const stores = await api.verify();
+    return { ok: true, stores: stores.length ? stores.map((s) => `${s.name} (${s.id})`) : ["this token works for its own store"] };
   } catch (e) { return { ok: false, error: msg(e) }; }
 }
 

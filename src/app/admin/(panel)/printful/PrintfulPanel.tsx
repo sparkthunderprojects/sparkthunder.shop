@@ -32,7 +32,7 @@ export function PrintfulPanel({ status, franchises, categories }: { status: Stat
             const r = await connectPrintfulAction({ token, storeId });
             if (!r.ok) return r.error;
             setToken(""); setStores(r.stores); setStoreId(r.printfulStoreId);
-            return r.printfulStoreId || r.stores.length <= 1 ? `Connected to ${r.stores.map((s) => s.name).join(", ") || "Printful"}.` : "Token works. Choose a store and press Connect again.";
+            return r.printfulStoreId || r.stores.length <= 1 ? `Connected${r.stores.length ? ` to ${r.stores.map((s) => s.name).join(", ")}` : " (token works for its own store)"}.` : "Token works. Choose a store and press Connect again.";
           })}>Connect</button>
           {status.token ? <button className="adm-btn" disabled={pending} onClick={() => run(async () => { const r = await testPrintfulAction(); return r.ok ? `Working. Reaches: ${r.stores.join(", ") || "no stores"}.` : r.error; })}>Test connection</button> : null}
           {status.token ? <button className="adm-btn" disabled={pending} onClick={() => { if (confirm("Disconnect Printful? New orders will no longer be sent for printing.")) run(async () => { const r = await disconnectPrintfulAction(); return r.ok ? "Disconnected." : r.error; }); }}>Disconnect</button> : null}

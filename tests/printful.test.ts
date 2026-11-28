@@ -176,3 +176,16 @@ describe("cancel at Printful on refund", () => {
     expect(o.status).toBe("attention"); expect(o.attention_reason).toContain("Cancel it in the Printful dashboard");
   });
 });
+
+describe("verify", () => {
+  it("falls back to a store-products call when a store token cannot list stores", async () => {
+    const urls: string[] = [];
+    const f = (async (url: string) => { urls.push(url); return url.endsWith("/stores") ? reply({ error: { message: "scope" } }, 401) : reply({ result: [], paging: { total: 0 } }); }) as unknown as typeof fetch;
+    expect(await new Printful("t", "", f).verify()).toEqual([]);
+    expect(urls.some((u) => u.includes("/store/products"))).toBe(true);
+  });
+  it("still fails when the token is really wrong", async () => {
+    const f = (async () => reply({ error: { message: "bad key" } }, 401)) as unknown as typeof fetch;
+    await expect(new Printful("t", "", f).verify()).rejects.toThrow(/rejected the token \(bad key\)/);
+  });
+});
