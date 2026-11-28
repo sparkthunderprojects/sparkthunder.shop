@@ -37,7 +37,9 @@ export function mapProduct(p: PfSyncProduct, choices: ImportChoices, existing?: 
     return { name, sku: v.sku ?? "", stockQty: 0, pricePence: toPence(v.retail_price)!, image: imageOf(v), externalId: String(v.id) };
   });
   const lowest = Math.min(...variants.map((v) => v.pricePence!));
-  const images = [...new Set([sp.thumbnail_url, ...usable.map(imageOf)].filter((x): x is string => !!x))].slice(0, 12);
+  // Printful's own thumbnail is a small (about 300px) picture, so it is only used when no full-size mockup exists.
+  const mockups = [...new Set(usable.map(imageOf).filter((x): x is string => !!x))].slice(0, 12);
+  const images = mockups.length ? mockups : [sp.thumbnail_url].filter((x): x is string => !!x);
   const optionCount = Math.max(...variants.map((v) => v.name.split(" / ").length));
   const now = new Date().toISOString().slice(0, 10);
   return {
