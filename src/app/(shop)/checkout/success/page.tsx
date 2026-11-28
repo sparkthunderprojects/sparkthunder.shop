@@ -30,7 +30,7 @@ export default async function Success({ searchParams }: PageProps<"/checkout/suc
       ) : (
         <p className="prose-lore mt-6 text-muted">{t("Your payment went through and we are creating your order. This page refreshes by itself. If it takes more than a minute, check your email for a confirmation.")}</p>
       )}
-      <Link href="/shop" className="btn mt-8">{t("Keep shopping")}</Link>
+      <div className="mt-8 flex flex-wrap items-center gap-6"><Link href="/shop" className="btn">{t("Keep shopping")}</Link><Link href="/track-order" className="link-line font-bold">{t("Track your order")}</Link></div>
     </div>
   );
 }

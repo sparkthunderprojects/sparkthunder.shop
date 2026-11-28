@@ -51,7 +51,7 @@ ${o.giftMessage ? `<p style="margin:16px 0 4px;font-weight:700">Your gift messag
 }
 
 export function shippedEmail(o: { number: string; name: string; carrier: string; tracking: string }) {
-  const html = shell("Your order is on its way", `<p style="margin:0 0 12px">Order <b>${esc(o.number)}</b> has shipped${o.carrier ? ` with ${esc(o.carrier)}` : ""}.</p>${o.tracking ? `<p style="margin:0">Tracking number: <b>${esc(o.tracking)}</b>${trackingUrl(o.carrier, o.tracking) ? ` · <a href="${esc(trackingUrl(o.carrier, o.tracking)!)}">Track your parcel</a>` : ""}</p>` : ""}`);
+  const html = shell("Your order is on its way", `<p style="margin:0 0 12px">Order <b>${esc(o.number)}</b> has shipped${o.carrier ? ` with ${esc(o.carrier)}` : ""}.</p><p style="margin:0 0 12px"><a href="${ORIGIN}/track-order">Track your order</a> any time with your order number and email.</p>${o.tracking ? `<p style="margin:0">Tracking number: <b>${esc(o.tracking)}</b>${trackingUrl(o.carrier, o.tracking) ? ` · <a href="${esc(trackingUrl(o.carrier, o.tracking)!)}">Track your parcel</a>` : ""}</p>` : ""}`);
   return { subject: `Your ${B} order ${o.number} has shipped`, html, text: `Order ${o.number} has shipped${o.carrier ? ` with ${o.carrier}` : ""}.${o.tracking ? ` Tracking: ${o.tracking}${trackingUrl(o.carrier, o.tracking) ? ` (${trackingUrl(o.carrier, o.tracking)})` : ""}` : ""}\n` };
 }
 

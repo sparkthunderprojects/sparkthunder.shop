@@ -87,6 +87,7 @@ export async function Footer({ blurb = "" }: { blurb?: string }) {
           <nav aria-label="Legal"><ul className="flex flex-wrap gap-x-6 gap-y-2 font-semibold text-ink/80">
             <li><Link className={lnk} href="/help">{t("footer.help")}</Link></li>
             <li><Link className={lnk} href="/payment-options">{t("footer.payment")}</Link></li>
+            <li><Link className={lnk} href="/track-order">{t("Track your order")}</Link></li>
             {LEGAL_PAGES.map((l) => <li key={l.href}><Link className={lnk} href={l.href}>{legalLabel(l)}</Link></li>)}
             <li><CookieSettingsLink className={lnk}>{t("legal.cookies")}</CookieSettingsLink></li>
           </ul></nav>
