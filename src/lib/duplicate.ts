@@ -21,7 +21,7 @@ export function duplicateProduct(p: Product, taken: { slugs: Iterable<string>; s
   const suffix = id.sku.slice(p.sku.length);
   return {
     ...p, ...id, name: `${p.name} (copy)`, published: false, isFeatured: false, isNew: false, createdAt: today,
-    printifyId: undefined, launchAt: undefined, bestSeller: undefined,
+    printifyId: undefined, printfulId: undefined, launchAt: undefined, bestSeller: undefined,
     variants: (p.variants ?? []).map((v) => ({ ...v, sku: v.sku ? `${v.sku}${suffix}` : v.sku })),
     images: [...p.images], imageAlts: [...(p.imageAlts ?? [])], details: [...p.details], tags: [...(p.tags ?? [])],
     bundleItems: (p.bundleItems ?? []).map((b) => ({ ...b })),

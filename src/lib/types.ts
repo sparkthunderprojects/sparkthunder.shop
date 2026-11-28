@@ -73,6 +73,8 @@ export type Product = {
   published?: boolean;
   /** Printify product id when this product is print on demand (orders for it are sent to Printify). */
   printifyId?: string;
+  /** Printful sync product id when this product is print on demand at Printful (orders for it are sent to Printful). */
+  printfulId?: string;
 } & SeoFields;
 
 /** A themed drop or collection. Products in a collection with a future launch date can be seen but not bought until then. */

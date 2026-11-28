@@ -15,9 +15,11 @@ import { getStoreSecrets } from "@/lib/secrets";
 import { Printify } from "@/lib/printify/api";
 import { emitEvent, publicOrder } from "@/lib/webhooks/outbound";
 import { PrintifyProblem, sendToPrintify, type PrintifyState } from "@/lib/printify/order";
+import { Printful } from "@/lib/printful/api";
+import { PrintfulProblem, sendToPrintful, type PrintfulState } from "@/lib/printful/order";
 
 /** Which fulfilment steps have been completed for an order. Saved after every step so a crash can be picked up where it stopped. */
-export type FulfilState = { discount?: boolean; giftCardCharged?: boolean; issued?: string[]; stock?: string[]; points?: boolean; elixir?: number; emailed?: boolean; printify?: PrintifyState; problems?: string[] };
+export type FulfilState = { discount?: boolean; giftCardCharged?: boolean; issued?: string[]; stock?: string[]; points?: boolean; elixir?: number; emailed?: boolean; printify?: PrintifyState; printful?: PrintfulState; problems?: string[] };
 
 export type OrderRow = {
   id: string; number: string; stripe_session_id: string | null; stripe_payment_intent: string; status: "paid" | "shipped" | "cancelled" | "attention";
@@ -26,7 +28,7 @@ export type OrderRow = {
   vat_pence?: number; vat_rate?: number; vat_number?: string;
   refunded_card_pence?: number; refunded_gift_pence?: number;
   fulfilment?: FulfilState; fulfil_attempts?: number; fulfilment_lock_until?: string | null; fulfilled_at?: string | null;
-  printify_order_id?: string; printify_status?: string; tracking_carrier: string; tracking_number: string; notes: string; attention_reason: string; shipped_at: string | null; created_at: string;
+  printify_order_id?: string; printify_status?: string; printful_order_id?: string; printful_status?: string; tracking_carrier: string; tracking_number: string; notes: string; attention_reason: string; shipped_at: string | null; created_at: string;
 };
 export type PaidSession = { storeId?: string; sessionId: string; paymentIntent: string; email: string; name: string; phone: string; address: Record<string, string> | null };
 
@@ -187,6 +189,19 @@ export async function fulfilOrder(db: Db, s: PaidSession): Promise<{ order: Orde
             });
           } catch (e) { if (e instanceof PrintifyProblem) throw new Business(e.message); throw e; }
         })) { state.printify = { ...ps }; await save(); }
+      }
+
+      // 3c. Print on demand at Printful: same idea, matched on the product's Printful id. Repeating is safe (see printful/order.ts).
+      if (pfy.printfulToken && !state.printful?.sent) {
+        const ps: PrintfulState = { ...(state.printful ?? {}) };
+        if (await attempt("Sending the order to Printful", async () => {
+          try {
+            await sendToPrintful(db, new Printful(pfy.printfulToken, pfy.printfulStoreId), { number, email: s.email, name: s.name, phone: s.phone, address: s.address, lines: payload.lines }, ps, async () => {
+              state.printful = { ...ps }; await save();
+              if (ps.orderId) await db.from("orders").update({ printful_order_id: ps.orderId }).eq("id", orderId);
+            });
+          } catch (e) { if (e instanceof PrintfulProblem) throw new Business(e.message); throw e; }
+        })) { state.printful = { ...ps }; await save(); }
       }
 
       // The stock is now counted off for real, so the checkout's hold is no longer needed.

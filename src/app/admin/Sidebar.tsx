@@ -32,7 +32,7 @@ const GROUPS: Group[] = [
   { title: "Analytics", icon: "analytics", items: [{ href: "/admin/analytics", label: "Overview" }, { href: "/admin/sales", label: "Sales and stock" }] },
   { title: "Online store", icon: "store", items: [{ href: "/admin/theme", label: "Theme and layout" }, { href: "/admin/store", label: "Brand and design" }, { href: "/admin/languages", label: "Languages" }, { href: "/admin/universe-sites", label: "Universe sites" }] },
   { title: "Search", icon: "search", items: [{ href: "/admin/seo", label: "SEO audit" }, { href: "/admin/redirects", label: "Redirects" }, { href: "/admin/launch", label: "Launch checklist" }] },
-  { title: "Settings", icon: "settings", items: [{ href: "/admin/commerce", label: "Shipping and payments" }, { href: "/admin/printify", label: "Printify" }, { href: "/admin/developers", label: "Developers" }, { href: "/admin/settings", label: "Settings" }, { href: "/admin/health", label: "Health" }, { href: "/admin/activity", label: "Activity log" }] },
+  { title: "Settings", icon: "settings", items: [{ href: "/admin/commerce", label: "Shipping and payments" }, { href: "/admin/printify", label: "Printify" }, { href: "/admin/printful", label: "Printful" }, { href: "/admin/developers", label: "Developers" }, { href: "/admin/settings", label: "Settings" }, { href: "/admin/health", label: "Health" }, { href: "/admin/activity", label: "Activity log" }] },
   { title: "All stores", icon: "stores", ownerOnly: true, items: [{ href: "/admin/overview", label: "Overview" }, { href: "/admin/stores", label: "Stores" }, { href: "/admin/domains", label: "Domains" }] },
 ];
 

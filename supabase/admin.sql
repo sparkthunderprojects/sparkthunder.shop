@@ -965,6 +965,19 @@ alter table public.orders
   add column if not exists printify_status text not null default '';
 
 -- ============================================================================
+-- Printful (print on demand) (idempotent): per-store connection, imported products, orders sent for printing
+-- ============================================================================
+alter table public.store_secrets
+  add column if not exists printful_token text not null default '',
+  add column if not exists printful_store_id text not null default '',
+  add column if not exists printful_webhook_secret text not null default '';
+alter table public.products add column if not exists printful_id text not null default '';
+create index if not exists products_printful_idx on public.products (store_id, printful_id) where printful_id <> '';
+alter table public.orders
+  add column if not exists printful_order_id text not null default '',
+  add column if not exists printful_status text not null default '';
+
+-- ============================================================================
 -- Automatic offers (idempotent): percent off, buy X get Y, free delivery, applied without a code
 -- ============================================================================
 create table if not exists public.promotions (

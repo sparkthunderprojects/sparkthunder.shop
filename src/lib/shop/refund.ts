@@ -9,6 +9,7 @@ import type { OrderRow } from "./fulfil";
 import { stockItems } from "./stock";
 import { getStoreSecrets } from "@/lib/secrets";
 import { Printify, PrintifyError } from "@/lib/printify/api";
+import { Printful, PrintfulError } from "@/lib/printful/api";
 
 /** The slice of the Stripe client refunds need (so tests can stand in for Stripe). */
 export type RefundStripe = { refunds: { create(p: { payment_intent: string; amount: number; metadata?: Record<string, string> }, o?: { idempotencyKey?: string }): Promise<{ id: string }> } };
@@ -183,6 +184,7 @@ export async function processRefund(db: Db, stripe: RefundStripe | null, storeId
   const fullyRefunded = (f.refunded_card_pence ?? 0) >= f.total_pence && (f.refunded_gift_pence ?? 0) >= f.gift_card_pence;
   if (f.status === "paid" && fullyRefunded) await db.from("orders").update({ status: "cancelled" }).eq("id", o.id);
   if (fullyRefunded && f.printify_order_id && f.status !== "shipped") await cancelAtPrintify(db, storeId, f);
+  if (fullyRefunded && f.printful_order_id && f.status !== "shipped") await cancelAtPrintful(db, storeId, f);
   const { data: done } = await db.from("order_refunds").select("*").eq("id", refundId).maybeSingle();
   if (r.status !== "done") await emitEvent(db, "order.refunded", { order: publicOrder(f), refund: { id: refundId, card_pence: r.card_pence, gift_pence: r.gift_pence, reason: r.reason } });
   return { ok: true, refund: done as RefundRow, problems: [...problems] };
@@ -227,6 +229,22 @@ export async function cancelAtPrintify(db: Db, storeId: string, o: Pick<OrderRow
   } catch (e) {
     const why = e instanceof PrintifyError && !e.retryable ? "Printify would not cancel it, most likely because it is already in production" : "Printify could not be reached to cancel it";
     await note(`Order ${o.number} was fully refunded but its Printify order (${o.printify_order_id}) is still active. ${why}. Cancel it in the Printify dashboard or contact Printify support so it is not printed and posted.`);
+    return "refused";
+  }
+}
+
+/** Same for Printful: cancel the order if it has not gone into fulfilment, otherwise flag it for the owner. */
+export async function cancelAtPrintful(db: Db, storeId: string, o: Pick<OrderRow, "id" | "number" | "printful_order_id" | "attention_reason">, api?: Pick<Printful, "cancelOrder">): Promise<"cancelled" | "refused" | "skipped"> {
+  const sec = await getStoreSecrets(storeId);
+  if (!o.printful_order_id || (!api && !sec.printfulToken)) return "skipped";
+  const note = (t: string) => db.from("orders").update({ attention_reason: [o.attention_reason, t].filter(Boolean).join("\n"), status: "attention", printful_status: "cancel-needed" }).eq("id", o.id);
+  try {
+    await (api ?? new Printful(sec.printfulToken, sec.printfulStoreId)).cancelOrder(o.printful_order_id);
+    await db.from("orders").update({ printful_status: "canceled" }).eq("id", o.id);
+    return "cancelled";
+  } catch (e) {
+    const why = e instanceof PrintfulError && !e.retryable ? "Printful would not cancel it, most likely because it is already in production" : "Printful could not be reached to cancel it";
+    await note(`Order ${o.number} was fully refunded but its Printful order (${o.printful_order_id}) is still active. ${why}. Cancel it in the Printful dashboard or contact Printful support so it is not made and posted.`);
     return "refused";
   }
 }
