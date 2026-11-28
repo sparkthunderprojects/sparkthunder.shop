@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
       // Print on demand mockups imported from Printify
       { protocol: "https", hostname: "images-api.printify.com" },
       { protocol: "https", hostname: "*.printify.com" },
+      // Mockups imported from Printful
+      { protocol: "https", hostname: "files.cdn.printful.com" },
+      { protocol: "https", hostname: "*.printful.com" },
     ],
   },
   async headers() {
