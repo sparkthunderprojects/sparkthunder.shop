@@ -50,7 +50,7 @@ export async function Header() {
               sections={[
                 { title: t("nav.shop"), items: categories.map((c) => ({ label: c.name, href: `/categories/${c.slug}` })) },
                 { title: t("nav.franchises"), items: franchises.map((f) => ({ label: f.name, href: `/franchises/${f.slug}` })) },
-                { title: t("footer.help"), items: [{ label: t("footer.help"), href: "/help" }, { label: t("footer.payment"), href: "/payment-options" }, { label: t("footer.balance"), href: "/gift-cards/balance" }] },
+                { title: t("footer.help"), items: [{ label: t("footer.help"), href: "/help" }, { label: t("footer.payment"), href: "/payment-options" }, { label: t("footer.balance"), href: "/gift-cards/balance" }, { label: t("Track your order"), href: "/track-order" }] },
               ]}
               promo={(theme.split[0] ?? theme.lookbook[0]) ? { image: (theme.split[0] ?? theme.lookbook[0]).image, title: (theme.split[0] as { title?: string } | undefined)?.title ?? store.name, href: "/new" } : undefined} />
           </div>

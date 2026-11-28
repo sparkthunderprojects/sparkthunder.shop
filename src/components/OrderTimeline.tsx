@@ -5,7 +5,9 @@ import type { OrderRow } from "@/lib/shop/fulfil";
 const fmt = (iso: string | null | undefined, loc: string) => (iso ? new Date(iso).toLocaleDateString(loc === "en" ? "en-GB" : loc, { day: "numeric", month: "short" }) : "");
 
 /** Ordered → Dispatched, with a tracking link when we know the carrier. Gift-card-only orders have nothing to post. */
-export function OrderTimeline({ order }: { order: OrderRow }) {
+export type TimelineOrder = Pick<OrderRow, "status" | "items" | "created_at" | "shipped_at" | "tracking_carrier" | "tracking_number">;
+
+export function OrderTimeline({ order }: { order: TimelineOrder }) {
   const { t, locale } = useT();
   if (order.status === "cancelled") return <p className="mt-3 text-sm font-bold">{t("This order was cancelled.")}</p>;
   const posted = order.items.some((l) => l.type === "product");

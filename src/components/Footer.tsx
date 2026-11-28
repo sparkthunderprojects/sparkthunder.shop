@@ -43,6 +43,7 @@ export async function Footer({ blurb = "" }: { blurb?: string }) {
               <li><Link className={a} href="/gift-cards">{t("nav.giftCards")}</Link></li>
               <li><Link className={a} href="/elixir-points">Elixir Points</Link></li>
               <li><Link className={a} href="/gift-cards/balance">{t("footer.balance")}</Link></li>
+              <li><Link className={a} href="/track-order">{t("Track your order")}</Link></li>
             </ul>
           </div>
           <div>
@@ -125,6 +126,7 @@ export async function Footer({ blurb = "" }: { blurb?: string }) {
               <li><Link className={lnk} href="/gift-cards">{t("nav.giftCards")}</Link></li>
               <li><Link className={lnk} href="/elixir-points">Elixir Points</Link></li>
               <li><Link className={lnk} href="/gift-cards/balance">{t("footer.balance")}</Link></li>
+              <li><Link className={lnk} href="/track-order">{t("Track your order")}</Link></li>
               <li><Link className={lnk} href="/help">{t("footer.help")}</Link></li>
               <li><Link className={lnk} href="/payment-options">{t("footer.payment")}</Link></li>
               <li><Link className={lnk} href="/shop">{t("nav.allMerch")}</Link></li>

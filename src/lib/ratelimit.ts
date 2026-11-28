@@ -9,6 +9,7 @@ export const LIMITS = {
   loginEmail: { limit: 6, windowSec: 900 },             // ... and per email, so a spread-out guess is caught too
   checkout: { limit: 20, windowSec: 600 },
   giftLookup: { limit: 10, windowSec: 600 },            // guessing gift card codes
+  orderLookup: { limit: 10, windowSec: 600 },           // guessing order numbers on the track-your-order page
   discount: { limit: 20, windowSec: 600 },              // guessing discount codes
   review: { limit: 5, windowSec: 3600 },
   question: { limit: 4, windowSec: 3600 },
