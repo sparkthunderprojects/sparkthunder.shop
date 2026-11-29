@@ -54,7 +54,41 @@ export const OSAKA76: Starter = {
   ],
 };
 
-export const STARTERS: Starter[] = [OSAKA76];
+export const MISSPETTY: Starter = {
+  id: "misspetty", name: "Miss Petty", blurb: "Luxury beauty: warm sand and blush, serif headlines, centred logo, story and Elixir Points banner, lips, face, foundation, eyes and cheeks.",
+  store: {
+    name: "Miss Petty", legalName: "Miss Petty", tagline: "Maison de Beauté", heroHeading: "Miss Petty: Beauty, Crafted with Intention",
+    description: "Maison de Beauté — crafting luxury cosmetics with intention and integrity.",
+    logoUrl: "/petty/logo.svg", logoWidth: 1080, logoHeight: 475, logoLabel: "",
+    accent: "#c98b7a", dark: "#1a1410", light: "#fcfbf9", text: "#1a1410", font: "luxe", radius: 0, uppercaseButtons: true, announcements: [],
+  },
+  theme: {
+    header: "classic", card: "minimal", productPage: "stacked", footer: "full",
+    home: [{ id: "hero", on: true }, { id: "new", on: true }, { id: "story", on: true }, { id: "featured", on: true }, { id: "loyalty", on: true }, { id: "categories", on: true }, { id: "slides", on: false }, { id: "characters", on: false }, { id: "gift-cards", on: false }, { id: "split", on: false }],
+    storyTitle: "The Art of the Rouge",
+    storyText: "Miss Petty is a maison built on the belief that beauty is an art form. Each product is crafted with the finest ingredients, designed to empower and inspire. From our atelier to your vanity — experience luxury in every detail.",
+    split: [], slides: [], lookbook: [],
+    loyalty: { title: "Earn While You Shop", text: "Collect Elixir Points on every order and spend them on your next one.", bullets: ["Points on every order", "Member tiers: Initiate, Connoisseur, Maison", "Use points towards future purchases"], joinLabel: "Join Elixir Points", joinHref: "/elixir-points", image: "" },
+  },
+  franchises: [
+    { slug: "miss-petty", name: "Miss Petty", tagline: "Maison de Beauté", description: "The signature Miss Petty range.", accent: "#c98b7a" },
+    { slug: "autumn-rouge", name: "Autumn Rouge", tagline: "Limited edition", description: "A limited edition tribute to the season: deep bordeaux, warm cuivre and velvety noir.", accent: "#7a1c2f" },
+  ],
+  categories: [
+    { slug: "lips", name: "Lip Collection", description: "Lipsticks, glosses and liners." },
+    { slug: "face", name: "Face Collection", description: "Powders, primers and finishing touches." },
+    { slug: "foundation", name: "Foundation", description: "Foundations in seven shades." },
+    { slug: "eyes", name: "Eye Collection", description: "Shadows, liners and mascara." },
+    { slug: "cheeks", name: "Cheeks", description: "Blushes and bronzers." },
+  ],
+  collections: [
+    { slug: "new-arrivals", name: "New arrivals", description: "Just arrived at the maison." },
+    { slug: "bestsellers", name: "Best sellers", description: "Our most coveted pieces." },
+    { slug: "autumn-rouge", name: "The Autumn Rouge Collection", description: "A limited edition tribute to the season." },
+  ],
+};
+
+export const STARTERS: Starter[] = [OSAKA76, MISSPETTY];
 export const starterById = (id: string) => STARTERS.find((s) => s.id === id) ?? null;
 
 /** The settings a starter writes, cleaned the same way the admin cleans them on save. */

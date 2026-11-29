@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OSAKA76, STARTERS, starterById, starterSettings } from "@/lib/starters";
+import { MISSPETTY, OSAKA76, STARTERS, starterById, starterSettings } from "@/lib/starters";
 
 describe("store templates", () => {
   it("finds a template by id and rejects unknown ones", () => {
@@ -25,5 +25,13 @@ describe("store templates", () => {
   });
   it("has unique slugs", () => {
     for (const list of [OSAKA76.franchises, OSAKA76.categories, OSAKA76.collections]) expect(new Set(list.map((x) => x.slug)).size).toBe(list.length);
+  });
+  it("has a Miss Petty template with its own look, loyalty banner and unique slugs", () => {
+    const { store, theme } = starterSettings(MISSPETTY, "Miss Petty");
+    expect(starterById("misspetty")).toBe(MISSPETTY);
+    expect(store.font).toBe("luxe"); expect(store.accent).toBe("#c98b7a"); expect(store.logoUrl).toBe("/petty/logo.svg");
+    expect(theme.home.filter((x) => x.on).map((x) => x.id)).toEqual(["hero", "new", "story", "featured", "loyalty", "categories"]);
+    expect(theme.loyalty.joinHref).toBe("/elixir-points");
+    for (const list of [MISSPETTY.franchises, MISSPETTY.categories, MISSPETTY.collections]) expect(new Set(list.map((x) => x.slug)).size).toBe(list.length);
   });
 });
