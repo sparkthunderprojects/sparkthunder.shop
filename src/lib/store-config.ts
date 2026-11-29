@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
  * A store's brand and look. Everything a second store would change lives here, in the database,
  * so a new store is new settings rather than new code. Defaults reproduce the current Sparkthunder shop exactly.
  */
-export type FontPreset = "bold" | "editorial" | "modern" | "soft";
+export type FontPreset = "bold" | "editorial" | "modern" | "soft" | "luxe";
 export type StoreSettings = {
   name: string;            // shown in the browser tab and structured data
   legalName: string;
@@ -31,6 +31,7 @@ export const FONT_PRESETS: Record<FontPreset, { label: string; display: string; 
   bold: { label: "Bold (Inter)", display: '"Inter Variable"', body: '"Inter Variable"', weight: 800, tracking: "-0.035em" },
   editorial: { label: "Editorial (Playfair Display + Inter)", display: '"Playfair Display Variable"', body: '"Inter Variable"', weight: 600, tracking: "-0.01em" },
   modern: { label: "Modern (Space Grotesk)", display: '"Space Grotesk Variable"', body: '"Space Grotesk Variable"', weight: 700, tracking: "-0.03em" },
+  luxe: { label: "Luxe (Cormorant Garamond + Jost)", display: '"Cormorant Garamond Variable"', body: '"Jost Variable"', weight: 400, tracking: "0em" },
   soft: { label: "Soft (DM Sans)", display: '"DM Sans Variable"', body: '"DM Sans Variable"', weight: 600, tracking: "-0.02em" },
 };
 
