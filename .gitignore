@@ -44,3 +44,8 @@ next-env.d.ts
 
 # database dumps (contain personal data)
 backups/
+
+# cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars
