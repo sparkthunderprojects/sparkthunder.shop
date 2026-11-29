@@ -12,8 +12,9 @@ import { isUpcoming } from "@/lib/launch";
 import { breadcrumbLd, clip, itemListLd } from "@/lib/seo";
 import { buildMetadata } from "@/lib/seo-metadata";
 
-export const revalidate = 300;
-export const dynamicParams = true;
+// Rendered per request: the page reads the visitor's language, which cannot be done inside a cached (ISR) render on Cloudflare.
+// The CDN cache headers in next.config.ts still let a shared cache keep it for a short while.
+export const dynamic = "force-dynamic";
 
 export async function generateStaticParams() {
   return (await getCollections()).map((c) => ({ slug: c.slug }));
