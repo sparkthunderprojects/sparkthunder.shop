@@ -11,7 +11,8 @@ export async function getLegal() {
     name: store.name,
     legalName: store.legalName || store.name,
     domain: site.domain,
-    email: commerce.supportEmail || CONTACT_EMAIL || null,
+    // The platform-wide address is the original shop's inbox: no other store may show it as its own.
+    email: commerce.supportEmail || (storeId === DEFAULT_STORE_ID ? CONTACT_EMAIL : null) || null,
     original: storeId === DEFAULT_STORE_ID,
     commerce,
   };

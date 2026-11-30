@@ -73,7 +73,12 @@ export async function cloneStoreAction(input: { fromId: string; id: string; name
     const { data: settings } = await from.from("settings").select("key,value").in("key", ["store", "site", "commerce"]);
     for (const s of (settings ?? []) as { key: string; value: Record<string, unknown> }[]) {
       // The copy starts under its own name and domain, not the original's.
-      const value = s.key === "store" ? { ...s.value, name: input.name.trim(), legalName: input.name.trim() } : s.key === "site" ? { ...s.value, sameAs: [], googleVerification: "", bingVerification: "" } : s.value;
+      // Nothing that identifies the original business or its accounts travels with the copy: contact details, tax number,
+      // analytics IDs, social handle and order-number prefix all start blank for the new store to fill in itself.
+      const value = s.key === "store" ? { ...s.value, name: input.name.trim(), legalName: input.name.trim() }
+        : s.key === "site" ? { ...s.value, sameAs: [], googleVerification: "", bingVerification: "", gaId: "", metaPixelId: "", twitterHandle: "", contactEmail: "" }
+        : s.key === "commerce" ? { ...s.value, supportEmail: "", vatNumber: "", businessAddress: "", codePrefix: undefined }
+        : s.value;
       await dest.from("settings").upsert({ key: s.key, value }, { onConflict: "key" });
     }
     if (input.copyTaxonomy) {

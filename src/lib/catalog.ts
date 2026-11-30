@@ -146,8 +146,8 @@ export async function getRelatedProducts(product: Product, limit = 4) {
   return scored.slice(0, limit).map((x) => x.p);
 }
 
-export type PublicSettings = { defaultDescription: string; defaultOgImage: string; twitterHandle: string; sameAs: string[]; googleVerification: string; bingVerification: string };
-const EMPTY_SETTINGS: PublicSettings = { defaultDescription: "", defaultOgImage: "", twitterHandle: "", sameAs: [], googleVerification: "", bingVerification: "" };
+export type PublicSettings = { defaultDescription: string; defaultOgImage: string; twitterHandle: string; sameAs: string[]; googleVerification: string; bingVerification: string; gaId: string; metaPixelId: string };
+const EMPTY_SETTINGS: PublicSettings = { defaultDescription: "", defaultOgImage: "", twitterHandle: "", sameAs: [], googleVerification: "", bingVerification: "", gaId: "", metaPixelId: "" };
 
 /** Admin-managed site settings (verification tokens, sameAs profiles, defaults). Cached; busted by the "settings" tag. */
 export const getSiteSettings = async (): Promise<PublicSettings> => {

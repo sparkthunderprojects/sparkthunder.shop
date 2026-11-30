@@ -7,8 +7,6 @@ import Link from "@/components/LocaleLink";
 import { useEffect, useRef, useState } from "react";
 import { CONSENT_EVENT, OPEN_CONSENT_EVENT, readConsent, saveConsent, type Consent } from "@/lib/consent";
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
-const META_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 
 const CATEGORIES = [
   { key: "performance", title: "Performance cookies", body: "Help us see which pages and products are popular and how the shop is used, so we can make it faster and easier. The data is aggregated." },
@@ -29,7 +27,10 @@ function Toggle({ on, onChange, label, locked = false }: { on: boolean; onChange
  * Privacy choices dialog (first visit, and from "Cookie settings" in the footer) plus the loader for optional scripts.
  * Optional scripts (analytics, advertising) are only added to the page after the matching choice is on.
  */
-export function ConsentManager({ logo }: { logo: { src: string; width: number; height: number; alt: string } }) {
+/** gaId / metaId belong to this store alone (the shop passes the store's own; only the original store may use the platform-wide variables). */
+export function ConsentManager({ logo, gaId = "", metaId = "" }: { logo: { src: string; width: number; height: number; alt: string }; gaId?: string; metaId?: string }) {
+  const GA_ID = /^[A-Za-z0-9-]{4,24}$/.test(gaId) ? gaId : "";
+  const META_ID = /^\d{5,20}$/.test(metaId) ? metaId : "";
   const [consent, setConsent] = useState<Consent | null>(null);
   const { t } = useT();
   const [ready, setReady] = useState(false);

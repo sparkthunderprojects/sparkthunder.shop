@@ -29,12 +29,13 @@ export function franchiseSeo(f: Franchise): EffectiveSeo {
   };
 }
 
-export function categorySeo(c: Category): EffectiveSeo {
+/** `store` is the shop the page belongs to when it is not the original Sparkthunder one: its wording then never mentions Sparkthunder. */
+export function categorySeo(c: Category, store?: { name: string; description: string } | null): EffectiveSeo {
   const path = `/categories/${c.slug}`;
   return {
     path,
-    title: c.seoTitle?.trim() || `${c.name} - Official Sparkthunder Merchandise`,
-    description: c.seoDescription?.trim() || clip(`Shop official ${c.name.toLowerCase()} from Knightverge, Occult Inc and the Sparkthunder universe. ${c.description}`),
+    title: c.seoTitle?.trim() || (store ? c.name : `${c.name} - Official Sparkthunder Merchandise`),
+    description: c.seoDescription?.trim() || (store ? clip(c.description || store.description) : clip(`Shop official ${c.name.toLowerCase()} from Knightverge, Occult Inc and the Sparkthunder universe. ${c.description}`)),
     image: c.ogImage?.trim() || undefined,
     noindex: Boolean(c.noindex),
     canonical: absoluteUrl(path),

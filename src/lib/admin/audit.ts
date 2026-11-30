@@ -11,7 +11,7 @@ export async function runAudit(db: Db) {
   const dupes = buildDupes([
     ...products.map((p) => productSeo(p, fmap.get(p.franchiseSlug))),
     ...franchises.map(franchiseSeo),
-    ...categories.map(categorySeo),
+    ...categories.map((c) => categorySeo(c)),
   ]);
   const rows: AuditRow[] = [];
   const push = (kind: AuditRow["kind"], slug: string, name: string, href: string, r: ReturnType<typeof scoreSeo>, noindex: boolean) =>

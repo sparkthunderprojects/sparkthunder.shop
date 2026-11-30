@@ -15,10 +15,12 @@ export const getStore = async (): Promise<StoreSettings> => {
     if (!db) return DEFAULT_STORE;
     const { data } = await db.from("settings").select("value").eq("key", "store").maybeSingle();
     const saved = (data as { value?: Partial<StoreSettings> } | null)?.value;
-    if (saved || storeId === DEFAULT_STORE_ID) return normaliseStore(saved);
-    // A store that has not been designed yet starts neutral (its own name, no Sparkthunder branding) until its settings are saved.
+    if (storeId === DEFAULT_STORE_ID) return normaliseStore(saved);
+    // Any other store starts neutral: its own name and no Sparkthunder branding. Whatever it has saved is laid over that, so a
+    // field it never filled in shows neutral wording and colours, never the original shop's.
     const name = (await listStores()).find((x) => x.id === storeId)?.name ?? storeId;
-    return normaliseStore({ name, legalName: name, tagline: "Welcome", heroHeading: name, description: `Shop ${name}.`, logoUrl: "", logoLabel: "", announcements: [] });
+    const neutral: Partial<StoreSettings> = { name, legalName: name, tagline: saved ? "" : "Welcome", heroHeading: name, description: `Shop ${name}.`, logoUrl: "", logoLabel: "", announcements: [], accent: "#111111", dark: "#111111", light: "#ffffff", text: "#111111" };
+    return normaliseStore({ ...neutral, ...(saved ?? {}) });
   },
   ["store-settings-v2", storeId],
   { tags: [storeTag("settings", storeId)], revalidate: 600 },

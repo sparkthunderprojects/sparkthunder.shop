@@ -111,8 +111,10 @@ export async function removeRedirect(db: Db, id: number) {
 export type SiteSettings = {
   defaultDescription: string; defaultOgImage: string; twitterHandle: string; sameAs: string[];
   googleVerification: string; bingVerification: string; contactEmail: string;
+  /** This store's own Google Analytics and Meta Pixel IDs. Never shared between stores. */
+  gaId: string; metaPixelId: string;
 };
-export const DEFAULT_SETTINGS: SiteSettings = { defaultDescription: "", defaultOgImage: "", twitterHandle: "", sameAs: [], googleVerification: "", bingVerification: "", contactEmail: "" };
+export const DEFAULT_SETTINGS: SiteSettings = { defaultDescription: "", defaultOgImage: "", twitterHandle: "", sameAs: [], googleVerification: "", bingVerification: "", contactEmail: "", gaId: "", metaPixelId: "" };
 
 export async function readSettings(db: Db): Promise<SiteSettings> {
   const { data } = await db.from("settings").select("*").eq("key", "site").maybeSingle();

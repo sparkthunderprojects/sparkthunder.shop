@@ -73,7 +73,7 @@ export async function ShopShell({ children }: { children: React.ReactNode }) {
             <MobileBottomBar />
             <BackToTop />
             <NewsletterPopup blurb={popupBlurb} />
-            <ConsentManager logo={{ src: store.logoUrl, width: store.logoWidth, height: store.logoHeight, alt: store.legalName }} />
+            <ConsentManager logo={{ src: store.logoUrl, width: store.logoWidth, height: store.logoHeight, alt: store.legalName }} gaId={settings.gaId || (original ? process.env.NEXT_PUBLIC_GA_ID ?? "" : "")} metaId={settings.metaPixelId || (original ? process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "" : "")} />
           </ShopUiProvider>
         </WishlistProvider>
       </CartProvider>

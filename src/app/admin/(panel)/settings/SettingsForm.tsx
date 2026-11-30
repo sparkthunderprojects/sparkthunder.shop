@@ -28,6 +28,13 @@ export function SettingsForm({ initial, indexNow }: { initial: SiteSettings; ind
           <Field label="Bing Webmaster token"><input className="adm-in" value={s.bingVerification} onChange={(e) => set("bingVerification", e.target.value.trim())} /></Field>
         </div>
       </section>
+      <section className="adm-card"><h2>Analytics and advertising</h2>
+        <p className="adm-hint">These belong to this store only, so its visitors are never counted in another store's reports. They load only after a visitor agrees to the matching cookies.</p>
+        <div className="adm-grid adm-g2">
+          <Field label="Google Analytics measurement ID" hint="Looks like G-XXXXXXXXXX."><input className="adm-in" value={s.gaId} onChange={(e) => set("gaId", e.target.value.trim())} /></Field>
+          <Field label="Meta Pixel ID" hint="Numbers only."><input className="adm-in" inputMode="numeric" value={s.metaPixelId} onChange={(e) => set("metaPixelId", e.target.value.trim())} /></Field>
+        </div>
+      </section>
       <section className="adm-card"><h2>Instant indexing</h2>
         <p>IndexNow tells Bing, Yandex and others about changes the moment you save. Status: <span className={`adm-badge ${indexNow ? "adm-ok" : "adm-warn"}`}>{indexNow ? "Active" : "Not configured"}</span></p>
         {!indexNow ? <p className="adm-hint">Set an <code>INDEXNOW_KEY</code> environment variable (any 16+ character string of letters and numbers) on your host and redeploy.</p> : null}
