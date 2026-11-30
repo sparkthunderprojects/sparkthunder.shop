@@ -27,7 +27,7 @@ describe("security headers", () => {
     const h = securityHeaders();
     expect(get(h, "X-Content-Type-Options")).toBe("nosniff");
     expect(get(h, "Referrer-Policy")).toBe("strict-origin-when-cross-origin");
-    expect(get(h, "Permissions-Policy")).toContain("camera=()");
+    expect(get(h, "Permissions-Policy")).toContain("camera=(self)");
   });
   it("can be switched to report-only or off without a redeploy of code", () => {
     process.env.SPARK_CSP = "report-only";

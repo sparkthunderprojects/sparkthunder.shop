@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const brandPages = (["about", "discover", "contact"] as const).filter((k) => theme.header === "maison" && Object.keys(theme.pages[k]).length > 0);
   const entries: MetadataRoute.Sitemap = [
     ...brandPages.map((k) => ({ url: absoluteUrl(`/${k}`), lastModified: LEGAL_UPDATED, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...(theme.header === "maison" ? [{ url: absoluteUrl("/try-on"), lastModified: latest, changeFrequency: "monthly" as const, priority: 0.6 }] : []),
     { url: absoluteUrl("/"), lastModified: latest, changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/franchises"), lastModified: latest, changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/new"), lastModified: latest, changeFrequency: "daily", priority: 0.8 },

@@ -1,4 +1,5 @@
 import { getT } from "@/lib/i18n/server";
+import { regionFor } from "@/lib/tryon/geometry";
 import { productSeo } from "@/lib/seo/effective";
 import { GRID, nb } from "@/lib/ui";
 import Link from "@/components/LocaleLink";
@@ -97,6 +98,9 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             bagLabel={pp.bagLabel}
           />
         </div>
+        {regionFor(product.categorySlug, product.name) && product.inStock ? (
+          <p className="pb-10 text-center"><Link href={`/try-on?product=${encodeURIComponent(product.slug)}`} className="text-sm uppercase tracking-[0.2em] underline underline-offset-4">{t("Try it on")}</Link></p>
+        ) : null}
         <RecentTracker slug={product.slug} />
         {rel.length > 0 && (
           <section className="border-t border-ink/10 py-16 lg:py-20" aria-labelledby="related-h">
