@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd } from "@/lib/seo";
 import { buildMetadata } from "@/lib/seo-metadata";
 import { absoluteUrl } from "@/lib/site";
+import { getTheme } from "@/lib/theme.server";
+import { MaisonElixir } from "@/components/MaisonElixir";
 import { getElixirRate } from "@/lib/elixir";
 import { elixirPointsFor, elixirPointsValuePence } from "@/lib/elixir-points";
 
@@ -26,6 +28,7 @@ export default async function ElixirPointsPage() {
   const example = 50;
   const pts = elixirPointsFor(example * 100, rate);
   const worth = (elixirPointsValuePence(pts, rate) / 100).toFixed(2);
+  if ((await getTheme()).header === "maison") return <MaisonElixir rate={rate} />;
   const join = `${ELIXIR_URL}/signup`, signin = `${ELIXIR_URL}/login`;
 
   const FAQ = [
