@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useT } from "@/components/LocaleProvider";
 import { sendHelpMessageAction } from "@/app/(shop)/help/actions";
+import { trackOrderAction } from "@/app/(shop)/track-order/actions";
+import { orderSummary } from "@/lib/chat/order-summary";
 
 type Msg = { role: "user" | "assistant"; content: string; links?: { label: string; href: string }[]; handoff?: boolean };
 const KEY = "spark-chat-v1";
@@ -13,12 +15,12 @@ const KEY = "spark-chat-v1";
  * on our side. "Maison" stores get a full-height side panel, the others a floating window. A shopper can always hand over to the team.
  */
 export function ChatWidget({ name, logo, canMessage, panel }: { name: string; logo?: string; canMessage: boolean; panel: boolean }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState<null | "edit" | "sent">(null);
+  const [form, setForm] = useState<null | "edit" | "sent" | "order">(null);
   const [err, setErr] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -42,6 +44,19 @@ export function ChatWidget({ name, logo, canMessage, panel }: { name: string; lo
     } catch (e) {
       setMsgs([...next, { role: "assistant", content: e instanceof Error && e.message === "slow" ? t("You have asked a lot of questions. Please wait a few minutes and try again.") : t("Sorry, I could not answer that just now. Please try again."), handoff: canMessage }]);
     } finally { setBusy(false); }
+  }
+
+  async function lookup(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setErr("");
+    const fd = new FormData(e.currentTarget);
+    setBusy(true);
+    try {
+      const r = await trackOrderAction(String(fd.get("number") ?? ""), String(fd.get("email") ?? ""));
+      if (!r.ok) { setErr(t(r.error)); return; }
+      const s = orderSummary(r.order, t, locale);
+      setMsgs((m) => [...m, { role: "user", content: t("Where is order {n}?", { n: r.order.number }) }, { role: "assistant", content: s.text, links: [{ label: t("Track your order"), href: "/track-order" }], handoff: s.team }]);
+      setForm(null);
+    } catch { setErr(t("We could not check that right now. Please try again shortly.")); } finally { setBusy(false); }
   }
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
@@ -81,7 +96,7 @@ export function ChatWidget({ name, logo, canMessage, panel }: { name: string; lo
               {t("This chat is answered by an automated assistant that can make mistakes. Please do not share card details or passwords. Your messages are used only to answer you and are not stored by us unless you choose to message the team.")}{" "}
               <Link href="/privacy" className="underline">{t("Privacy policy")}</Link>
             </p>
-            {!msgs.length ? <div className="grid gap-2 pt-2">{chips.map((c) => <button key={c} type="button" onClick={() => (c === t("Talk to the team") ? setForm("edit") : ask(c))} className="rounded-lg bg-paper-2 px-3 py-2.5 text-left hover:opacity-80">↪ {c}</button>)}</div> : null}
+            {!msgs.length ? <div className="grid gap-2 pt-2">{chips.map((c) => <button key={c} type="button" onClick={() => (c === t("Talk to the team") ? setForm("edit") : c === t("Where is my order?") ? setForm("order") : ask(c))} className="rounded-lg bg-paper-2 px-3 py-2.5 text-left hover:opacity-80">↪ {c}</button>)}</div> : null}
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
                 <div className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 ${m.role === "user" ? "bg-ink text-paper" : "bg-paper-2"}`}>
@@ -92,6 +107,16 @@ export function ChatWidget({ name, logo, canMessage, panel }: { name: string; lo
               </div>
             ))}
             {busy ? <p className="text-muted" role="status">{t("Thinking…")}</p> : null}
+            {form === null && !busy && msgs.length && /order|parcel|track|arriv|ship|dispatch|deliver/i.test(msgs.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "") ? <button type="button" onClick={() => setForm("order")} className="text-xs font-semibold underline">{t("Check an order")}</button> : null}
+            {form === "order" ? (
+              <form onSubmit={lookup} className="space-y-2 rounded-xl border border-ink/15 p-3">
+                <p className="text-xs text-muted">{t("Enter your order number and the email you used at checkout and I will look it up.")}</p>
+                <input name="number" required maxLength={30} placeholder={t("Order number")} aria-label={t("Order number")} className="w-full rounded border border-ink/20 bg-transparent px-2 py-2" />
+                <input name="email" type="email" required maxLength={120} placeholder={t("Email address")} aria-label={t("Email address")} autoComplete="email" className="w-full rounded border border-ink/20 bg-transparent px-2 py-2" />
+                {err ? <p role="alert" className="text-xs text-red-600">{err}</p> : null}
+                <div className="flex gap-2"><button disabled={busy} className="rounded bg-ink px-3 py-2 text-xs font-semibold text-paper disabled:opacity-50">{t("Check order")}</button><button type="button" onClick={() => { setForm(null); setErr(""); }} className="px-3 py-2 text-xs underline">{t("Cancel")}</button></div>
+              </form>
+            ) : null}
             {form === "edit" ? (
               <form onSubmit={send} className="space-y-2 rounded-xl border border-ink/15 p-3">
                 <p className="text-xs text-muted">{t("Leave your details and the team will reply by email. This chat is included so you do not have to repeat yourself.")}</p>

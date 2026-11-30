@@ -33,3 +33,15 @@ describe("chat input and prompt", () => {
     expect(p).not.toMatch(/Sparkthunder|Knightverge|Osaka/i);
   });
 });
+
+import { orderSummary } from "../src/lib/chat/order-summary";
+const tt = (s: string, v: Record<string, string | number> = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+const base = { number: "P-1042", status: "paid" as const, createdAt: "2026-11-20T10:00:00Z", shippedAt: null, trackingCarrier: "", trackingNumber: "", items: [{ name: "Serum", qty: 2 }], hasPostedItems: true };
+describe("order status in chat", () => {
+  it("describes each status exactly", () => {
+    expect(orderSummary(base, tt, "en-GB").text).toContain("confirmed and being prepared");
+    expect(orderSummary({ ...base, status: "shipped", shippedAt: "2026-11-22T10:00:00Z", trackingCarrier: "Royal Mail", trackingNumber: "AB123" }, tt, "en-GB").text).toMatch(/shipped on 22 November 2026\. Tracking: Royal Mail AB123\. Items: 2 × Serum\./);
+    expect(orderSummary({ ...base, status: "cancelled" }, tt, "en").text).toBe("Order P-1042 was cancelled.");
+    expect(orderSummary({ ...base, status: "attention" }, tt, "en").team).toBe(true);
+  });
+});
