@@ -22,6 +22,52 @@ export async function Footer({ blurb = "" }: { blurb?: string }) {
   const original = storeId === DEFAULT_STORE_ID;
   const col = "mt-4 space-y-2.5 text-[0.95rem] text-ink/75";
   const lnk = "hover:text-bolt hover:underline hover:underline-offset-4";
+  if (theme.header === "maison") {
+    const hasPage = (k: "about" | "discover" | "contact") => Object.keys(theme.pages[k]).length > 0;
+    const cols: { title: string; links: { label: string; href: string }[] }[] = [
+      { title: t("Shop"), links: [{ label: t("All Products"), href: "/shop" }, ...categories.slice(0, 4).map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), { label: t("Limited Editions"), href: "/shop?filter=limited" }] },
+      { title: t("Discover"), links: [
+        ...(hasPage("about") ? [{ label: `${t("About")} ${store.name}`, href: "/about" }] : []),
+        ...(hasPage("discover") ? [{ label: t("Beauty Journal"), href: "/discover" }] : []),
+        { label: "Elixir Points", href: "/elixir-points" },
+        ...pay.filter((m) => m === "klarna" || m === "clearpay" || m === "paypal").map((m) => ({ label: m === "klarna" ? "Klarna" : m === "clearpay" ? "Clearpay" : "PayPal Pay in 3", href: `/payment-options/${m}` })),
+        { label: t("footer.help"), href: "/help" },
+      ] },
+      { title: t("Client Care"), links: [
+        ...(hasPage("contact") ? [{ label: t("Contact"), href: "/contact" }] : []),
+        { label: t("My Bag"), href: "/cart" },
+        { label: t("Track your order"), href: "/track-order" },
+        { label: t("nav.giftCards"), href: "/gift-cards" },
+        { label: t("footer.balance"), href: "/gift-cards/balance" },
+      ] },
+    ];
+    return (
+      <footer className="bg-ink px-6 py-16 text-paper/60 lg:px-10" data-footer="maison">
+        <div className="mx-auto max-w-[1600px]">
+          <div className="mb-12 grid grid-cols-2 gap-10 lg:grid-cols-4 lg:gap-16">
+            <div className="col-span-2 lg:col-span-1">
+              <h3 className="serif mb-4 text-2xl text-paper">{store.name}</h3>
+              <p className="text-sm font-light leading-relaxed">{store.description}</p>
+            </div>
+            {cols.map((c) => (
+              <div key={c.title}>
+                <h4 className="mb-5 text-[11px] uppercase tracking-[0.25em] text-paper">{c.title}</h4>
+                <ul className="space-y-3">{c.links.map((l) => <li key={l.label + l.href}><Link href={l.href as never} className="text-left text-sm font-light transition-colors hover:text-paper">{l.label}</Link></li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-paper/10 pt-8 sm:flex-row">
+            <p className="text-xs font-light">© {new Date().getFullYear()} {store.legalName || store.name}. {t("All rights reserved.")}</p>
+            <div className="flex flex-wrap gap-6 text-xs font-light">
+              <Link href="/privacy" className="hover:text-paper">{t("Privacy Policy")}</Link>
+              <Link href="/terms" className="hover:text-paper">{t("Terms of Service")}</Link>
+              <CookieSettingsLink className="hover:text-paper" />
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
   if (theme.card === "catalogue" && theme.footer === "full") {
     // Catalogue stores: a white footer in the reference's grid (sign-up left, four link columns, legal row at the foot). Same links and features as the full footer.
     const h = "h-8 text-xs font-medium capitalize leading-8";

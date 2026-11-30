@@ -1,5 +1,17 @@
 import type { Phrase } from "./index";
 export const home: Phrase[] = [
+  ["Shop", "Boutique", "Shop", "Tienda"],
+  ["All Products", "Tous les produits", "Alle Produkte", "Todos los productos"],
+  ["Limited Editions", "Éditions limitées", "Limitierte Editionen", "Ediciones limitadas"],
+  ["Discover", "Découvrir", "Entdecken", "Descubrir"],
+  ["About", "À propos de", "Über", "Acerca de"],
+  ["Beauty Journal", "Journal beauté", "Beauty-Journal", "Diario de belleza"],
+  ["Client Care", "Service client", "Kundenservice", "Atención al cliente"],
+  ["Contact", "Contact", "Kontakt", "Contacto"],
+  ["My Bag", "Mon sac", "Meine Tasche", "Mi bolsa"],
+  ["All rights reserved.", "Tous droits réservés.", "Alle Rechte vorbehalten.", "Todos los derechos reservados."],
+  ["Privacy Policy", "Politique de confidentialité", "Datenschutzerklärung", "Política de privacidad"],
+  ["Terms of Service", "Conditions d’utilisation", "Nutzungsbedingungen", "Condiciones del servicio"],
   ["Email", "E-mail", "E-Mail", "Correo"],
   ["Address", "Adresse", "Adresse", "Dirección"],
   ["Message Sent", "Message envoyé", "Nachricht gesendet", "Mensaje enviado"],
