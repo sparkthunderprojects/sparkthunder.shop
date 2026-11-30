@@ -11,7 +11,7 @@ const input = "w-full border border-ink/20 bg-paper px-3 py-3 focus:border-ink";
 
 export function AuthForm({ next, configured, linkError }: { next: string; configured: boolean; linkError: boolean }) {
   const router = useRouter();
-  const { t, locale } = useT();
+  const { t, locale, brand } = useT();
   const [mode, setMode] = useState<Mode>("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -33,7 +33,7 @@ export function AuthForm({ next, configured, linkError }: { next: string; config
 
   // My Sparkthunder is the optional shared Sparkthunder account (mysparkthunder.com), connected to this project
   // as the custom sign-in provider "custom:my-sparkthunder". Set NEXT_PUBLIC_MY_SPARKTHUNDER_PROVIDER to "off" to hide it.
-  const mySparkthunder = process.env.NEXT_PUBLIC_MY_SPARKTHUNDER_PROVIDER === "off" ? null : process.env.NEXT_PUBLIC_MY_SPARKTHUNDER_PROVIDER || "custom:my-sparkthunder";
+  const mySparkthunder = brand || process.env.NEXT_PUBLIC_MY_SPARKTHUNDER_PROVIDER === "off" ? null : process.env.NEXT_PUBLIC_MY_SPARKTHUNDER_PROVIDER || "custom:my-sparkthunder";
   async function sparkthunder() {
     if (!mySparkthunder) return;
     setMsg(null);

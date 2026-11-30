@@ -1,3 +1,4 @@
+import { currentStoreId, DEFAULT_STORE_ID } from "@/lib/db/stores";
 import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/catalog";
 import { SITE, absoluteUrl, toRelative } from "@/lib/site";
@@ -40,7 +41,7 @@ export async function buildMetadata(opts: {
     },
     twitter: {
       card: "summary_large_image",
-      site: settings.twitterHandle || SITE.twitter,
+      ...((settings.twitterHandle || (await currentStoreId()) === DEFAULT_STORE_ID) ? { site: settings.twitterHandle || SITE.twitter } : {}),
       title: plain,
       description: opts.description,
       ...((img ?? settings.defaultOgImage) ? { images: [img ?? settings.defaultOgImage] } : {}),

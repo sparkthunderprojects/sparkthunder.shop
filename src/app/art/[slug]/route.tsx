@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getFranchise, getProduct } from "@/lib/catalog";
+import { getStore } from "@/lib/store";
 import { darkWorld } from "@/lib/theme";
 
 /** Franchise-coloured placeholder artwork (PNG) for products without uploaded photography. */
@@ -21,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: `linear-gradient(145deg, ${mix(accent, bg, 0.32)} 0%, ${bg} 62%)`, color: "#f5f5f5", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 170px 210px 170px", width: "100%", height: "100%" }}>
-          <div style={{ display: "flex", fontSize: 40, fontWeight: 600, color: "#ffffff99", marginBottom: 20 }}>{franchise?.name ?? "Sparkthunder"}</div>
+          <div style={{ display: "flex", fontSize: 40, fontWeight: 600, color: "#ffffff99", marginBottom: 20 }}>{franchise?.name ?? (await getStore()).name}</div>
           <div style={{ display: "flex", fontSize: 96, fontWeight: 800, lineHeight: 1.02, letterSpacing: -3 }}>{product.name}</div>
         </div>
       </div>

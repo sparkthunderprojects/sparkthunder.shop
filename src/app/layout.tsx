@@ -1,3 +1,4 @@
+import { currentStoreId, DEFAULT_STORE_ID } from "@/lib/db/stores";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   alternates: { canonical: "/" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   openGraph: { type: "website", siteName: store.name, locale: LOCALE_INFO[locale].og, url: info.origin, title: `${store.name} | ${store.tagline}`, description, ...(s.defaultOgImage ? { images: [s.defaultOgImage] } : {}) },
-  twitter: { card: "summary_large_image", site: s.twitterHandle || SITE.twitter },
+  twitter: { card: "summary_large_image", ...((s.twitterHandle || (await currentStoreId()) === DEFAULT_STORE_ID) ? { site: s.twitterHandle || SITE.twitter } : {}) },
   ...(s.googleVerification || s.bingVerification ? { verification: { google: s.googleVerification || undefined, other: s.bingVerification ? { "msvalidate.01": s.bingVerification } : undefined } } : {}),
   formatDetection: { telephone: false, email: false, address: false },
   };

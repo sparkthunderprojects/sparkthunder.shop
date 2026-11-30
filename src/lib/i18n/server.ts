@@ -5,7 +5,10 @@ import { publicClient } from "@/lib/db/clients";
 import { currentStoreId } from "@/lib/db/stores";
 import { storeTag } from "@/lib/tags";
 import { DEFAULT_LANGUAGES, DEFAULT_LOCALE, isLocale, normaliseLanguages, type Locale } from "./config";
-import { dictionary, translate } from "./dictionaries";
+import { dictionary } from "./dictionaries";
+import { makeT } from "./brand";
+import { DEFAULT_STORE_ID } from "@/lib/db/stores";
+import { getStore } from "@/lib/store";
 
 /** The language of this request: the proxy sets it from the /fr, /de or /es part of the address. */
 export async function getLocale(): Promise<Locale> {
@@ -39,5 +42,12 @@ export async function requireLocale(): Promise<Locale> {
 export async function getT() {
   const locale = await getLocale();
   const dict = dictionary(locale);
-  return { locale, t: (key: string, vars?: Record<string, string | number>) => translate(dict, key, vars) };
+  const brand = await brandName();
+  return { locale, brand, t: makeT(dict, brand) };
+}
+
+/** null for the original Sparkthunder store; any other store's own name, so shared wording never speaks for the wrong brand. */
+export async function brandName(): Promise<string | null> {
+  if ((await currentStoreId()) === DEFAULT_STORE_ID) return null;
+  return (await getStore()).name;
 }
