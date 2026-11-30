@@ -7,5 +7,6 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   // Run the Worker close to the database when that is faster than running it next to the visitor.
+  "ai": { "binding": "AI" },
   "placement": { "mode": "smart" }
 }

@@ -35,6 +35,10 @@ export function SettingsForm({ initial, indexNow }: { initial: SiteSettings; ind
           <Field label="Meta Pixel ID" hint="Numbers only."><input className="adm-in" inputMode="numeric" value={s.metaPixelId} onChange={(e) => set("metaPixelId", e.target.value.trim())} /></Field>
         </div>
       </section>
+      <section className="adm-card"><h2>Customer chat</h2>
+        <p className="adm-hint">A chat button on every page of this store. An automated assistant answers from your Help Center and delivery settings, and can pass the shopper to your support email.</p>
+        <label className="adm-check"><input type="checkbox" checked={!s.chatOff} onChange={(e) => set("chatOff", !e.target.checked)} /> Show the chat button</label>
+      </section>
       <section className="adm-card"><h2>Instant indexing</h2>
         <p>IndexNow tells Bing, Yandex and others about changes the moment you save. Status: <span className={`adm-badge ${indexNow ? "adm-ok" : "adm-warn"}`}>{indexNow ? "Active" : "Not configured"}</span></p>
         {!indexNow ? <p className="adm-hint">Set an <code>INDEXNOW_KEY</code> environment variable (any 16+ character string of letters and numbers) on your host and redeploy.</p> : null}

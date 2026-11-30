@@ -112,7 +112,7 @@ export type SiteSettings = {
   defaultDescription: string; defaultOgImage: string; twitterHandle: string; sameAs: string[];
   googleVerification: string; bingVerification: string; contactEmail: string;
   /** This store's own Google Analytics and Meta Pixel IDs. Never shared between stores. */
-  gaId: string; metaPixelId: string;
+  gaId: string; metaPixelId: string; chatOff?: boolean;
 };
 export const DEFAULT_SETTINGS: SiteSettings = { defaultDescription: "", defaultOgImage: "", twitterHandle: "", sameAs: [], googleVerification: "", bingVerification: "", contactEmail: "", gaId: "", metaPixelId: "" };
 

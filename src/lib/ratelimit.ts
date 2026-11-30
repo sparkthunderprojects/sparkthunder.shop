@@ -17,6 +17,7 @@ export const LIMITS = {
   newsletter: { limit: 8, windowSec: 3600 },
   points: { limit: 10, windowSec: 3600 },
   returns: { limit: 5, windowSec: 3600 },
+  chat: { limit: 40, windowSec: 600 },                  // assistant questions per address per 10 minutes
   contact: { limit: 5, windowSec: 3600 },               // help centre messages per address per hour
 } as const;
 

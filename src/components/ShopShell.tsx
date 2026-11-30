@@ -9,6 +9,8 @@ import { CompareBar } from "@/components/CompareBar";
 import { MobileBottomBar } from "@/components/MobileBottomBar";
 import { Newsletter } from "@/components/Newsletter";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
+import { ChatWidget } from "@/components/ChatWidget";
+import { getLegal } from "@/lib/legal";
 import { ConsentManager } from "@/components/ConsentManager";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { ShopUiProvider } from "@/components/ShopUi";
@@ -35,6 +37,7 @@ export async function ShopShell({ children }: { children: React.ReactNode }) {
   const [products, franchises, categories, settings, store, commerce] = await Promise.all([getAllProducts(), getFranchises(), getCategories(), getSiteSettings(), getStore(), getCommerce()]);
   const [{ locale, t }, enabled] = await Promise.all([getT(), getLanguages()]);
   const original = (await currentStoreId()) === DEFAULT_STORE_ID;
+  const legalEmail = (await getLegal()).email;
   const theme = await getTheme();
   const previewing = await previewStoreId();
   // The original shop talks about its universes; any other store speaks for itself.
@@ -73,6 +76,7 @@ export async function ShopShell({ children }: { children: React.ReactNode }) {
             <MobileBottomBar />
             <BackToTop />
             <NewsletterPopup blurb={popupBlurb} />
+            {settings.chatOff ? null : <ChatWidget name={store.name} logo={theme.header === "maison" ? store.logoUrl || undefined : undefined} canMessage={!!legalEmail} panel={theme.header === "maison"} />}
             <ConsentManager logo={{ src: store.logoUrl, width: store.logoWidth, height: store.logoHeight, alt: store.legalName }} gaId={settings.gaId || (original ? process.env.NEXT_PUBLIC_GA_ID ?? "" : "")} metaId={settings.metaPixelId || (original ? process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "" : "")} />
           </ShopUiProvider>
         </WishlistProvider>
