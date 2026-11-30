@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { SignOutButton } from "@/components/SignOutButton";
 import { getAdmin } from "@/lib/admin/auth";
 import { sessionClient } from "@/lib/db/clients";
+import { currentStoreId, listStores } from "@/lib/db/stores";
 import type { OrderRow } from "@/lib/shop/fulfil";
 import { formatPrice } from "@/lib/site";
 import { OrderTimeline } from "@/components/OrderTimeline";
@@ -52,6 +53,9 @@ export default async function AccountPage() {
   const returns = (retRows ?? []) as ReturnRow[];
   const ledger = await ledgerFor(db, user.email ?? "");
   const balance = balanceOf(ledger);
+  // Points are shared by every store: say where each one came from when it was not earned here.
+  const [storeNow, storeList] = await Promise.all([currentStoreId(), listStores()]);
+  const storeNames = new Map(storeList.map((x) => [x.id, x.name] as const));
   const admin = await getAdmin();
   return (
     <div className="pt-12">
@@ -60,13 +64,13 @@ export default async function AccountPage() {
       <div className="mt-6 flex flex-wrap gap-3"><SignOutButton />{admin ? <Link href="/admin" className="btn btn-ink">{t("Open the admin")}</Link> : null}</div>
 
       <section className="mt-12" aria-labelledby="points-h">
-        <h2 id="points-h" className="display text-2xl sm:text-3xl">{t("Spark points")}</h2>
+        <h2 id="points-h" className="display text-2xl sm:text-3xl">{t("Elixir Points")}</h2>
         <p className="mt-3 flex items-baseline gap-3"><span className="display text-5xl">{balance}</span><span className="text-muted">{t("points")}</span></p>
-        <p className="mt-2 max-w-xl text-sm text-muted">{t("Earn {n} point for every £1 you spend on products, plus {bonus} for each approved review. Spend them on money off your next order.", { n: POINTS_PER_POUND, bonus: REVIEW_BONUS })}</p>
+        <p className="mt-2 max-w-xl text-sm text-muted">{t("One balance for every Elixir store: points you earn anywhere can be spent anywhere.")} {t("Earn {n} point for every £1 you spend on products, plus {bonus} for each approved review. Spend them on money off your next order.", { n: POINTS_PER_POUND, bonus: REVIEW_BONUS })}</p>
         <div className="mt-5"><RedeemPoints balance={balance} options={[...REDEEM_OPTIONS]} /></div>
         {ledger.length > 0 ? (
           <ul className="mt-6 max-w-xl divide-y divide-ink/15 border-y border-ink/15 text-sm">
-            {ledger.slice(0, 8).map((r) => <li key={r.id} className="flex justify-between gap-3 py-2"><span>{t(r.note || r.reason)} <span className="text-muted">· {new Date(r.created_at).toLocaleDateString(locale === "en" ? "en-GB" : locale)}</span></span><b>{r.points > 0 ? `+${r.points}` : r.points}</b></li>)}
+            {ledger.slice(0, 8).map((r) => <li key={r.id} className="flex justify-between gap-3 py-2"><span>{t(r.note || r.reason)} <span className="text-muted">· {new Date(r.created_at).toLocaleDateString(locale === "en" ? "en-GB" : locale)}{r.store_id && r.store_id !== storeNow ? ` · ${storeNames.get(r.store_id) ?? r.store_id}` : ""}</span></span><b>{r.points > 0 ? `+${r.points}` : r.points}</b></li>)}
           </ul>
         ) : null}
       </section>

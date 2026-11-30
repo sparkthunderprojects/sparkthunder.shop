@@ -2,8 +2,12 @@ import { moneyOff } from "@/lib/promotions";
 import type { Db } from "@/lib/db/clients";
 import type { Snapshot } from "@/lib/shop/types";
 import { normaliseDiscountCode } from "@/lib/discounts";
+import { serviceClient } from "@/lib/db/clients";
 
-/** Spark points: earned with a Sparkthunder ID (matched by the email on the order), spent as single-use discount codes. */
+/**
+ * Elixir Points: the one loyalty scheme across every store (like Nectar). Points are earned at any store, matched by the email on the order,
+ * and the balance is the same everywhere. Each ledger row remembers which store it came from; a discount code is made in the store where it is spent.
+ */
 export const POINTS_PER_POUND = 1;
 export const REVIEW_BONUS = 25;
 export const REDEEM_OPTIONS = [
@@ -13,7 +17,7 @@ export const REDEEM_OPTIONS = [
 ] as const;
 export const CODE_VALID_DAYS = 90;
 
-export type LedgerRow = { id: string; email: string; points: number; reason: "order" | "review" | "redeem" | "adjust"; ref: string; note: string; created_at: string };
+export type LedgerRow = { id: string; store_id?: string; email: string; points: number; reason: "order" | "review" | "redeem" | "adjust"; ref: string; note: string; created_at: string };
 
 /** Points for an order: whole pounds spent on products after any discount code (gift cards and shipping earn nothing). */
 export function pointsForOrder(p: Pick<Snapshot, "lines" | "discount" | "promotion">): number {
@@ -33,8 +37,13 @@ export async function awardPoints(db: Db, a: { email: string; points: number; re
   return !error;
 }
 
+/**
+ * Everything this person has earned or spent, at every store. Only call it with an email the visitor has proved they own (their signed-in
+ * account): it deliberately reads across stores, so it uses the platform-wide client.
+ */
 export async function ledgerFor(db: Db, email: string): Promise<LedgerRow[]> {
-  const { data } = await db.from("reward_points").select("*").eq("email", email.toLowerCase()).order("created_at", { ascending: false });
+  const all = serviceClient("*") ?? db;
+  const { data } = await all.from("reward_points").select("*").eq("email", email.toLowerCase()).order("created_at", { ascending: false });
   return (data ?? []) as LedgerRow[];
 }
 export const balanceOf = (rows: LedgerRow[]) => rows.reduce((n, r) => n + r.points, 0);

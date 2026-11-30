@@ -1,5 +1,6 @@
 import type { Phrase } from "./index";
 export const home: Phrase[] = [
+  ["One balance for every Elixir store: points you earn anywhere can be spent anywhere.", "Un seul solde pour tous les magasins Elixir : les points gagnés quelque part peuvent être dépensés partout.", "Ein Punktestand für alle Elixir-Shops: Punkte, die Sie irgendwo sammeln, können überall eingelöst werden.", "Un único saldo para todas las tiendas Elixir: los puntos que ganas en una se pueden gastar en cualquiera."],
   ["Shop", "Boutique", "Shop", "Tienda"],
   ["All Products", "Tous les produits", "Alle Produkte", "Todos los productos"],
   ["Limited Editions", "Éditions limitées", "Limitierte Editionen", "Ediciones limitadas"],
