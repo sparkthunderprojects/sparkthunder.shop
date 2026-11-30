@@ -98,6 +98,7 @@ Pages that look the same to every visitor (home, shop, product, category, franch
 - The cache must key on the full web address including the domain (CDNs do this by default). Do not configure a cache that ignores the host: stores would see each other's pages.
 - `scripts/cache-check.mjs` (run in CI) proves public pages are identical for every visitor, set no cookies, and that private pages are never cacheable. If you add a page that reads a cookie or depends on the visitor, do not add it to `src/lib/cache-policy.ts`.
 - To turn caching off for everything, empty `CACHEABLE_SOURCES` in `src/lib/cache-policy.ts`.
+- Cloudflare does not cache a Worker's own responses, so `edge-worker.mjs` (the Worker entry in `wrangler.jsonc`) wraps the site with `src/edge/page-cache.mjs`. It keeps a page only when the page itself says `public` with an `s-maxage`, keys on the full address (domain included), and lets preview, admin, basket, account, search and page-data (RSC) requests straight through. Look at the `x-edge-cache` response header: `MISS`, `HIT` or `STALE`. To switch it off, set `"main": ".open-next/worker.js"` in `wrangler.jsonc` and redeploy.
 
 ## Elixir Points (cross-brand rewards)
 

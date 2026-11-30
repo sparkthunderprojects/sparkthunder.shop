@@ -91,7 +91,7 @@ function RegionDialog() {
             <li key={c}>
               <button type="button" aria-current={c === country} onClick={() => { setRegion(c); closeRegion(); }} className={`flex w-full items-center gap-3 border px-3 py-3 text-left ${c === country ? "border-paper" : "border-paper/20"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- tiny local SVG */}
-                <img src={flagSrc(c)} alt="" width={32} height={21} className="h-5 w-8 shrink-0 object-cover" />
+                <img src={flagSrc(c)} alt="" width={32} height={21} loading="lazy" decoding="async" className="h-5 w-8 shrink-0 object-cover" />
                 <span><span className="block">{countryName(c, locale)}</span><span className="block text-xs opacity-70">{shown(c)} {currencySymbol(shown(c))}</span></span>
               </button>
             </li>
