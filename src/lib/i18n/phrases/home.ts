@@ -1,5 +1,13 @@
 import type { Phrase } from "./index";
 export const home: Phrase[] = [
+  ["Email", "E-mail", "E-Mail", "Correo"],
+  ["Address", "Adresse", "Adresse", "Dirección"],
+  ["Message Sent", "Message envoyé", "Nachricht gesendet", "Mensaje enviado"],
+  ["Our concierge team will respond within 24 hours.", "Notre équipe conciergerie vous répondra sous 24 heures.", "Unser Concierge-Team antwortet innerhalb von 24 Stunden.", "Nuestro equipo de atención te responderá en 24 horas."],
+  ["Email address", "Adresse e-mail", "E-Mail-Adresse", "Dirección de correo"],
+  ["Subject", "Objet", "Betreff", "Asunto"],
+  ["Your message", "Votre message", "Ihre Nachricht", "Tu mensaje"],
+  ["Send Message", "Envoyer le message", "Nachricht senden", "Enviar mensaje"],
   ["Every Purchase", "Chaque achat", "Jeder Einkauf", "Cada compra"],
   ["Welcome Bonus", "Bonus de bienvenue", "Willkommensbonus", "Bono de bienvenida"],
   ["Write a Review", "Écrire un avis", "Bewertung schreiben", "Escribir una reseña"],

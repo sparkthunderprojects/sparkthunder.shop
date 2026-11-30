@@ -9,6 +9,7 @@ import { franchiseSeo, categorySeo, productSeo } from "@/lib/seo/effective";
 import { LEGAL_PAGES, absoluteUrl } from "@/lib/site";
 import { fillForRequest } from "@/lib/site-info";
 import { currentStoreId, DEFAULT_STORE_ID } from "@/lib/db/stores";
+import { getTheme } from "@/lib/theme.server";
 import { getLanguages } from "@/lib/i18n/server";
 import { LOCALE_INFO, localePath, type Locale } from "@/lib/i18n/config";
 
@@ -24,7 +25,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [franchises, categories, products, collections, characters] = await Promise.all([getFranchises(), getCategories(), getAllProducts(), getCollections(), isMain ? getCharacters() : Promise.resolve([])]);
   const latest = products.reduce((m, p) => (p.createdAt > m ? p.createdAt : m), "2026-01-01");
   const languages = await getLanguages();
+  const theme = await getTheme();
+  const brandPages = (["about", "discover", "contact"] as const).filter((k) => theme.header === "maison" && Object.keys(theme.pages[k]).length > 0);
   const entries: MetadataRoute.Sitemap = [
+    ...brandPages.map((k) => ({ url: absoluteUrl(`/${k}`), lastModified: LEGAL_UPDATED, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: absoluteUrl("/"), lastModified: latest, changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/franchises"), lastModified: latest, changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/new"), lastModified: latest, changeFrequency: "daily", priority: 0.8 },
