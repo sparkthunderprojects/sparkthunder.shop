@@ -4,11 +4,11 @@ import { DEFAULT_STORE, normaliseStore, type FontPreset, type StoreSettings } fr
  * A store's layout choices, kept next to its colours and fonts. Stored per store as one JSON setting (key "theme"),
  * so every brand can look and feel different without separate code.
  */
-export const HEADERS = ["classic", "compact", "slim"] as const;
+export const HEADERS = ["classic", "compact", "slim", "maison"] as const;
 export const CARDS = ["bordered", "soft", "minimal", "catalogue"] as const;
 export const PRODUCT_PAGES = ["split", "stacked"] as const;
 export const FOOTERS = ["full", "compact"] as const;
-export const HOME_SECTION_IDS = ["split", "hero", "slides", "categories", "characters", "featured", "new", "story", "loyalty", "gift-cards"] as const;
+export const HOME_SECTION_IDS = ["split", "hero", "slides", "categories", "characters", "featured", "new", "story", "loyalty", "gift-cards", "campaign", "journal", "rewards"] as const;
 export type HeaderStyle = (typeof HEADERS)[number];
 export type CardStyle = (typeof CARDS)[number];
 export type ProductPageStyle = (typeof PRODUCT_PAGES)[number];
@@ -20,6 +20,16 @@ export type ThemeLayout = {
   /** Home page sections, in order. Used by every store except the original Sparkthunder shop, whose home page is hand-designed. */
   home: { id: HomeSectionId; on: boolean }[];
   storyTitle: string; storyText: string;
+  /** Optional photo beside the brand story (turns it into a two-column split) and the small line above its title. */
+  storyImage: string; storyEyebrow: string; storyLabel: string; storyHref: string;
+  /** Small line + heading + button over the "new" and "featured" sections (luxe layout), e.g. "Just Arrived" / "New Arrivals". */
+  newEyebrow: string; newTitle: string; featuredEyebrow: string; featuredTitle: string;
+  /** Full-bleed campaign banner with centred copy. */
+  campaign: { image: string; eyebrow: string; title: string; text: string; label: string; href: string };
+  /** Three editorial cards ("Beauty Notes"). */
+  journal: { eyebrow: string; title: string; items: { image: string; title: string; text: string; href: string }[] };
+  /** The right-hand column of the rewards section: a heading and a few lines, each with an optional link. */
+  payments: { eyebrow: string; title: string; items: { name: string; text: string; href: string }[] };
   /** Two full-screen image panels side by side for the "Split banner" home section. */
   split: SplitPanel[];
   /** Full-width image banners for the "Banner slides" home section. */
@@ -31,22 +41,26 @@ export type ThemeLayout = {
 };
 export type SplitPanel = { image: string; label: string; title: string; label1: string; href1: string; label2: string; href2: string };
 export type LookbookTile = { image: string; title: string; caption: string; href: string };
-export type HeroBanner = { image: string; headline: string; text: string; label1: string; href1: string; label2: string; href2: string };
+export type HeroBanner = { eyebrow?: string; image: string; headline: string; text: string; label1: string; href1: string; label2: string; href2: string };
 
 export const LABELS = {
-  header: { classic: "Classic: centred logo with a menu of franchises underneath", compact: "Compact: logo on the left, links in one row", slim: "Slim: 46px bar with small links either side of a centred logo" },
+  header: { classic: "Classic: centred logo with a menu of franchises underneath", compact: "Compact: logo on the left, links in one row", maison: "Maison: scrolling ticker, light header with MENU, centred logo and a row of links", slim: "Slim: 46px bar with small links either side of a centred logo" },
   card: { bordered: "Bordered: image in a thin frame", soft: "Soft: tinted cards with rounded corners", minimal: "Minimal: no frame, text on the left", catalogue: "Catalogue: edge-to-edge 3:4 tiles, title and price underneath (also restyles collection pages)" },
   productPage: { split: "Side by side: photos left, details right", stacked: "Stacked: big photos on top, details centred below" },
   footer: { full: "Full: logo, description and link columns", compact: "Compact: one tidy row" },
 } as const;
 export const SECTION_LABEL: Record<HomeSectionId, string> = {
-  split: "Split banner: two full-screen photos side by side", hero: "Hero: heading, text and featured products", slides: "Banner slides: full-width image banners", loyalty: "Members club banner", categories: "Shop by category", characters: "Shop by character", featured: "Featured products", new: "New arrivals", story: "Brand story", "gift-cards": "Gift cards banner",
+  split: "Split banner: two full-screen photos side by side", hero: "Hero: heading, text and featured products", slides: "Banner slides: full-width image banners", loyalty: "Members club banner", categories: "Shop by category", characters: "Shop by character", featured: "Featured products", new: "New arrivals", story: "Brand story", "gift-cards": "Gift cards banner", campaign: "Campaign banner: full-width image with centred copy", journal: "Journal: three editorial cards", rewards: "Rewards and payments: two columns",
 };
 
 export const DEFAULT_THEME: ThemeLayout = {
   header: "classic", card: "bordered", productPage: "split", footer: "full",
-  home: [{ id: "hero", on: true }, { id: "slides", on: false }, { id: "categories", on: true }, { id: "characters", on: false }, { id: "new", on: true }, { id: "featured", on: false }, { id: "story", on: false }, { id: "loyalty", on: false }, { id: "gift-cards", on: false }, { id: "split", on: false }],
-  storyTitle: "Our story", storyText: "",
+  home: [{ id: "hero", on: true }, { id: "slides", on: false }, { id: "categories", on: true }, { id: "characters", on: false }, { id: "new", on: true }, { id: "featured", on: false }, { id: "story", on: false }, { id: "loyalty", on: false }, { id: "gift-cards", on: false }, { id: "split", on: false }, { id: "campaign", on: false }, { id: "journal", on: false }, { id: "rewards", on: false }],
+  storyTitle: "Our story", storyText: "", storyImage: "", storyEyebrow: "", storyLabel: "", storyHref: "",
+  newEyebrow: "", newTitle: "", featuredEyebrow: "", featuredTitle: "",
+  campaign: { image: "", eyebrow: "", title: "", text: "", label: "", href: "/shop" },
+  journal: { eyebrow: "", title: "", items: [] },
+  payments: { eyebrow: "", title: "", items: [] },
   split: [], slides: [], lookbook: [], loyalty: { title: "", text: "", bullets: [], joinLabel: "Join", joinHref: "/account", image: "" },
 };
 
@@ -69,9 +83,14 @@ export function normaliseTheme(raw: Partial<ThemeLayout> | null | undefined): Th
   return {
     header: pick(HEADERS, r.header, d.header), card: pick(CARDS, r.card, d.card), productPage: pick(PRODUCT_PAGES, r.productPage, d.productPage), footer: pick(FOOTERS, r.footer, d.footer),
     split: (Array.isArray(r.split) ? r.split : []).map((b) => ({ image: img(b?.image), label: txt(b?.label, 40), title: txt(b?.title, 60), label1: txt(b?.label1, 30), href1: link(b?.href1), label2: txt(b?.label2, 30), href2: link(b?.href2) })).filter((b) => b.image).slice(0, 2),
-    slides: (Array.isArray(r.slides) ? r.slides : []).map((b) => ({ image: img(b?.image), headline: txt(b?.headline, 90), text: txt(b?.text, 200), label1: txt(b?.label1, 30), href1: link(b?.href1), label2: txt(b?.label2, 30), href2: link(b?.href2) })).filter((b) => b.headline || b.image).slice(0, 5),
+    slides: (Array.isArray(r.slides) ? r.slides : []).map((b) => ({ eyebrow: txt(b?.eyebrow, 60), image: img(b?.image), headline: txt(b?.headline, 90), text: txt(b?.text, 200), label1: txt(b?.label1, 30), href1: link(b?.href1), label2: txt(b?.label2, 30), href2: link(b?.href2) })).filter((b) => b.headline || b.image).slice(0, 5),
     lookbook: (Array.isArray(r.lookbook) ? r.lookbook : []).map((b) => ({ image: img(b?.image), title: txt(b?.title, 40), caption: txt(b?.caption, 60), href: link(b?.href) })).filter((b) => b.image && b.href).slice(0, 6),
     loyalty: { title: txt(r.loyalty?.title, 80), text: txt(r.loyalty?.text, 200), bullets: (Array.isArray(r.loyalty?.bullets) ? r.loyalty.bullets : []).map((x) => txt(x, 90)).filter(Boolean).slice(0, 3), joinLabel: txt(r.loyalty?.joinLabel, 30) || d.loyalty.joinLabel, joinHref: link(r.loyalty?.joinHref) || d.loyalty.joinHref, image: img(r.loyalty?.image) },
+    storyImage: img(r.storyImage), storyEyebrow: txt(r.storyEyebrow, 60), storyLabel: txt(r.storyLabel, 40), storyHref: link(r.storyHref),
+    newEyebrow: txt(r.newEyebrow, 60), newTitle: txt(r.newTitle, 80), featuredEyebrow: txt(r.featuredEyebrow, 60), featuredTitle: txt(r.featuredTitle, 80),
+    campaign: { image: img(r.campaign?.image), eyebrow: txt(r.campaign?.eyebrow, 60), title: txt(r.campaign?.title, 80), text: txt(r.campaign?.text, 240), label: txt(r.campaign?.label, 30), href: link(r.campaign?.href) || "/shop" },
+    journal: { eyebrow: txt(r.journal?.eyebrow, 60), title: txt(r.journal?.title, 80), items: (Array.isArray(r.journal?.items) ? r.journal.items : []).map((b) => ({ image: img(b?.image), title: txt(b?.title, 80), text: txt(b?.text, 160), href: link(b?.href) || "/" })).filter((b) => b.title).slice(0, 3) },
+    payments: { eyebrow: txt(r.payments?.eyebrow, 60), title: txt(r.payments?.title, 80), items: (Array.isArray(r.payments?.items) ? r.payments.items : []).map((b) => ({ name: txt(b?.name, 40), text: txt(b?.text, 120), href: link(b?.href) })).filter((b) => b.name).slice(0, 4) },
     home, storyTitle: typeof r.storyTitle === "string" ? r.storyTitle.trim().slice(0, 80) : d.storyTitle, storyText: typeof r.storyText === "string" ? r.storyText.trim().slice(0, 1500) : d.storyText,
   };
 }

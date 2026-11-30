@@ -242,3 +242,7 @@ html:has([data-home-split]) [data-home-split] { margin-top: -46px; }
 html:has([data-home-split]) [data-header="slim"]:not([data-solid]) { background: transparent; color: #fff; }
 html:has([data-home-split]) [data-header="slim"]:not([data-solid]) [data-header-logo] > img { filter: brightness(0) invert(1); }
 html:has([data-home-split]) [data-header="slim"] { transition: background-color .2s, color .2s; }
+
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker { animation: ticker-scroll 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }

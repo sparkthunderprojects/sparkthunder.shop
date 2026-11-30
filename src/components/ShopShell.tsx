@@ -58,10 +58,10 @@ export async function ShopShell({ children }: { children: React.ReactNode }) {
         <WishlistProvider>
           <ShopUiProvider>
             {previewing ? <div role="status" style={{ background: "#ffd400", color: "#000", fontSize: 12, padding: "6px 12px", textAlign: "center" }}>Private preview of {store.name}. Only you can see this. <a href="/admin/preview?off=1" style={{ textDecoration: "underline", fontWeight: 700 }}>Exit preview</a></div> : null}
-            <AnnouncementBar items={store.announcements} />
+            {theme.header === "maison" ? null : <AnnouncementBar items={store.announcements} />}
             <Header />
             <main id="main" className="w-full flex-1 px-(--gutter) pb-24">{children}</main>
-            {theme.card === "catalogue" && theme.footer === "full" ? null : <Newsletter blurb={nlBlurb} />}
+            {theme.card === "catalogue" && theme.footer === "full" ? null : <Newsletter blurb={nlBlurb} luxe={theme.header === "maison"} />}
             <Footer blurb={nlBlurb} />
             <div className="h-14 md:hidden" aria-hidden />
             <CartDrawer suggestions={suggestions} />

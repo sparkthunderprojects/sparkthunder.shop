@@ -34,6 +34,35 @@ function MiniProduct({ p }: { p: Product }) {
 
 export async function Header() {
   const [franchises, categories, products, store, theme, { t }] = await Promise.all([getFranchises(), getCategories(), getAllProducts(), getStore(), getTheme(), getT()]);
+  if (theme.header === "maison") {
+    // Luxe beauty header: scrolling ticker, then a light bar with MENU on the left, a centred logo and the tools on the right, then a centred row of links.
+    const ticker = store.announcements.map((a) => a.text);
+    const links = [{ label: t("nav.shop"), href: "/shop" }, ...categories.slice(0, 2).map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), { label: t("nav.new"), href: "/new" }, { label: "Elixir Points", href: "/elixir-points" }];
+    return (
+      <header className="sticky top-0 z-40 bg-paper text-ink" data-header="maison">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-bolt focus:px-3 focus:py-2">{t("skip")}</a>
+        {ticker.length > 0 && (
+          <div className="theme-dark overflow-hidden bg-(--store-dark) text-[10px] uppercase tracking-[0.3em] text-white/80" aria-label={t("Announcements")}>
+            <div className="ticker flex w-max whitespace-nowrap py-2.5">
+              {[0, 1].map((k) => <div key={k} aria-hidden={k === 1} className="flex shrink-0">{[...ticker, ...ticker].map((x, i) => <span key={i} className="px-10">{x}</span>)}</div>)}
+            </div>
+          </div>
+        )}
+        <div className="relative flex h-[72px] items-center justify-between border-b border-ink/10 px-(--gutter)">
+          <div className="flex items-center text-[11px] uppercase tracking-[0.25em]">
+            <MobileMenu always franchises={franchises.map(({ slug, name }) => ({ slug, name }))} categories={categories.map(({ slug, name }) => ({ slug, name }))} />
+          </div>
+          <Link href="/" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center" aria-label={t("nav.home", { name: store.name })}>
+            {store.logoUrl ? <Image src={store.logoUrl} alt={store.legalName} width={store.logoWidth} height={store.logoHeight} priority unoptimized className="h-12 w-auto" /> : <span className="display text-3xl">{store.name}</span>}
+          </Link>
+          <div className="flex items-center gap-1"><div className="hidden md:block"><SearchTrigger icon /></div><RegionFlag /><RecentButton /><AccountLink /><WishlistLink /><CartLink /></div>
+        </div>
+        <nav aria-label="Primary" className="hidden justify-center gap-10 whitespace-nowrap border-b border-ink/10 py-3 text-[11px] uppercase tracking-[0.25em] lg:flex">
+          {links.map((l) => <Link key={l.href} href={l.href as never} className="hover:text-bolt">{l.label}</Link>)}
+        </nav>
+      </header>
+    );
+  }
   if (theme.header === "slim") {
     // 46px light bar: small text links on the left, centred logo, text links and tool icons on the right (matches the reference catalogue header).
     const right = [...categories.slice(0, 4).map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), { label: t("nav.new"), href: "/new" }].slice(0, 5);

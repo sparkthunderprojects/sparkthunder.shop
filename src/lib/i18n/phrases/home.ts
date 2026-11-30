@@ -83,4 +83,9 @@ export const home: Phrase[] = [
   ["Create my Sparkthunder ID", "Créer mon identifiant Sparkthunder", "Meine Sparkthunder-ID erstellen", "Crear mi ID de Sparkthunder"],
   ["Send reset link", "Envoyer le lien de réinitialisation", "Link zum Zurücksetzen senden", "Enviar enlace de restablecimiento"],
   ["Back to sign in", "Retour à la connexion", "Zurück zur Anmeldung", "Volver a iniciar sesión"],
+  ["Join the Maison", "Rejoignez la Maison", "Werden Sie Teil der Maison", "Únete a la Maison"],
+  ["Stay in Touch", "Restons en contact", "Bleiben Sie in Kontakt", "Mantente en contacto"],
+  ["Read more", "Lire la suite", "Weiterlesen", "Leer más"],
+  ["Rewards", "Récompenses", "Prämien", "Recompensas"],
+  ["Learn more", "En savoir plus", "Mehr erfahren", "Más información"],
 ];

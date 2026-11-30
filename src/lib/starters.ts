@@ -55,20 +55,33 @@ export const OSAKA76: Starter = {
 };
 
 export const MISSPETTY: Starter = {
-  id: "misspetty", name: "Miss Petty", blurb: "Luxury beauty: warm sand and blush, serif headlines, centred logo, story and Elixir Points banner, lips, face, foundation, eyes and cheeks.",
+  id: "misspetty", name: "Miss Petty", blurb: "Luxury beauty maison layout: scrolling ticker, light header, full-bleed hero, story split, new arrivals, campaign banner, best sellers, journal, rewards and payments, dark newsletter.",
   store: {
     name: "Miss Petty", legalName: "Miss Petty", tagline: "Maison de Beauté", heroHeading: "Miss Petty: Beauty, Crafted with Intention",
     description: "Maison de Beauté — crafting luxury cosmetics with intention and integrity.",
     logoUrl: "/petty/logo.svg", logoWidth: 1080, logoHeight: 475, logoLabel: "",
-    accent: "#c98b7a", dark: "#1a1410", light: "#fcfbf9", text: "#1a1410", font: "luxe", radius: 0, uppercaseButtons: true, announcements: [],
+    accent: "#c98b7a", dark: "#1a1410", light: "#fcfbf9", text: "#1a1410", font: "luxe", radius: 0, uppercaseButtons: true, announcements: [{ text: "Reveal Your Natural Glow", href: "" }, { text: "Healthy Skin Starts Here", href: "" }, { text: "Pure Care For Skin", href: "" }, { text: "Complimentary Shipping On All Orders", href: "" }],
   },
   theme: {
-    header: "classic", card: "minimal", productPage: "stacked", footer: "full",
-    home: [{ id: "hero", on: true }, { id: "new", on: true }, { id: "story", on: true }, { id: "featured", on: true }, { id: "loyalty", on: true }, { id: "categories", on: true }, { id: "slides", on: false }, { id: "characters", on: false }, { id: "gift-cards", on: false }, { id: "split", on: false }],
-    storyTitle: "The Art of the Rouge",
+    header: "maison", card: "minimal", productPage: "stacked", footer: "full",
+    home: [{ id: "slides", on: true }, { id: "story", on: true }, { id: "new", on: true }, { id: "campaign", on: true }, { id: "featured", on: true }, { id: "journal", on: true }, { id: "rewards", on: true }, { id: "hero", on: false }, { id: "split", on: false }, { id: "categories", on: false }, { id: "characters", on: false }, { id: "loyalty", on: false }, { id: "gift-cards", on: false }],
+    storyTitle: "The Art of the Rouge", storyEyebrow: "The Maison", storyLabel: "Discover Our Story", storyHref: "/shop", storyImage: "https://images.pexels.com/photos/17566314/pexels-photo-17566314.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1600",
     storyText: "Miss Petty is a maison built on the belief that beauty is an art form. Each product is crafted with the finest ingredients, designed to empower and inspire. From our atelier to your vanity — experience luxury in every detail.",
-    split: [], slides: [], lookbook: [],
-    loyalty: { title: "Earn While You Shop", text: "Collect Elixir Points on every order and spend them on your next one.", bullets: ["Points on every order", "Member tiers: Initiate, Connoisseur, Maison", "Use points towards future purchases"], joinLabel: "Join Elixir Points", joinHref: "/elixir-points", image: "" },
+    newEyebrow: "Just Arrived", newTitle: "New Arrivals", featuredEyebrow: "Most Coveted", featuredTitle: "Best Sellers",
+    split: [], lookbook: [],
+    slides: [{ eyebrow: "The Autumn Rouge Collection", image: "https://images.pexels.com/photos/17566310/pexels-photo-17566310.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1600", headline: "Beauty, Crafted with Intention", text: "Discover a limited edition tribute to the season — deep bordeaux, warm cuivre, and velvety noir.", label1: "Discover the Collection", href1: "/shop", label2: "", href2: "" }],
+    campaign: { image: "https://images.pexels.com/photos/7290611/pexels-photo-7290611.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1600", eyebrow: "Seasonal Campaign", title: "The Velvet Edit", text: "A curated selection of our most coveted velvet finishes — for the season of transformation.", label: "Shop the Edit", href: "/shop" },
+    journal: { eyebrow: "The Journal", title: "Beauty Notes", items: [
+      { image: "https://images.pexels.com/photos/3219424/pexels-photo-3219424.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1600", title: "The Art of the Rouge", text: "A timeless exploration of lip colour as self-expression.", href: "/shop" },
+      { image: "https://images.pexels.com/photos/1470165/pexels-photo-1470165.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1600", title: "Ingredients with Integrity", text: "Inside our commitment to clean, conscious beauty.", href: "/shop" },
+      { image: "https://images.pexels.com/photos/17022657/pexels-photo-17022657.jpeg?auto=compress&cs=tinysrgb&h=1200&w=1600", title: "Behind the Collection", text: "A film on the making of the Autumn Rouge.", href: "/shop" },
+    ] },
+    loyalty: { title: "Earn While You Shop", text: "Collect Elixir Points on every order. Climb from Initiate to Connoisseur to Maison and spend your points on future purchases.", bullets: ["10 points for every £1 spent", "Member tiers: Initiate, Connoisseur, Maison", "Use points towards future purchases"], joinLabel: "Learn About Elixir Points", joinHref: "/elixir-points", image: "" },
+    payments: { eyebrow: "Flexible Payments", title: "Pay Your Way", items: [
+      { name: "Klarna", text: "3 interest-free payments", href: "/payment-options" },
+      { name: "Clearpay", text: "4 interest-free payments", href: "/payment-options" },
+      { name: "PayPal Pay in 3", text: "3 interest-free payments", href: "/payment-options" },
+    ] },
   },
   franchises: [
     { slug: "miss-petty", name: "Miss Petty", tagline: "Maison de Beauté", description: "The signature Miss Petty range.", accent: "#c98b7a" },

@@ -8,7 +8,7 @@ import { localePath } from "@/lib/i18n/config";
 
 type Item = { slug: string; name: string };
 
-export function MobileMenu({ franchises, categories }: { franchises: Item[]; categories: Item[] }) {
+export function MobileMenu({ franchises, categories, always = false }: { franchises: Item[]; categories: Item[]; always?: boolean }) {
   const { t, locale } = useT();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -20,7 +20,7 @@ export function MobileMenu({ franchises, categories }: { franchises: Item[]; cat
 
   const row = "block border-t border-ink/20 py-3.5 text-lg font-bold";
   return (
-    <div className="lg:hidden">
+    <div className={always ? "" : "lg:hidden"}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-menu" className="flex h-10 items-center gap-2 pr-2 font-bold">
         <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2.5" fill="none" /></svg>
         <span className="sr-only sm:not-sr-only">{open ? t("close") : t("menu")}</span>

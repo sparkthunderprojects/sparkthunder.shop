@@ -30,7 +30,8 @@ describe("store templates", () => {
     const { store, theme } = starterSettings(MISSPETTY, "Miss Petty");
     expect(starterById("misspetty")).toBe(MISSPETTY);
     expect(store.font).toBe("luxe"); expect(store.accent).toBe("#c98b7a"); expect(store.logoUrl).toBe("/petty/logo.svg");
-    expect(theme.home.filter((x) => x.on).map((x) => x.id)).toEqual(["hero", "new", "story", "featured", "loyalty", "categories"]);
+    expect(theme.home.filter((x) => x.on).map((x) => x.id)).toEqual(["slides", "story", "new", "campaign", "featured", "journal", "rewards"]);
+    expect(theme.header).toBe("maison"); expect(theme.slides[0].image).toMatch(/^https:/); expect(theme.journal.items).toHaveLength(3); expect(theme.payments.items.map((x) => x.name)).toEqual(["Klarna", "Clearpay", "PayPal Pay in 3"]); expect(store.announcements.length).toBe(4);
     expect(theme.loyalty.joinHref).toBe("/elixir-points");
     for (const list of [MISSPETTY.franchises, MISSPETTY.categories, MISSPETTY.collections]) expect(new Set(list.map((x) => x.slug)).size).toBe(list.length);
   });
