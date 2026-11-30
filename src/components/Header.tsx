@@ -4,6 +4,7 @@ import Link from "@/components/LocaleLink";
 import { HeaderTone } from "@/components/HeaderTone";
 import { CatalogueMenu } from "@/components/CatalogueMenu";
 import { AccountLink } from "@/components/AccountLink";
+import { CompareLink } from "@/components/CompareLink";
 import { CartLink } from "@/components/CartLink";
 import { MobileMenu } from "@/components/MobileMenu";
 import { MaisonMenuButton, MaisonNav } from "@/components/MaisonMenu";
@@ -68,7 +69,7 @@ export async function Header() {
             <Link href="/" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center" aria-label={t("nav.home", { name: store.name })}>
               {store.logoUrl ? <Image src={store.logoUrl} alt={store.legalName} width={store.logoWidth} height={store.logoHeight} priority unoptimized className="h-12 w-auto object-contain sm:h-16 lg:h-20" /> : <span className="display text-3xl">{store.name}</span>}
             </Link>
-            <div className="flex flex-1 items-center justify-end gap-1 lg:gap-2"><SearchTrigger icon /><RegionFlag /><RecentButton /><AccountLink /><WishlistLink /><CartLink /></div>
+            <div className="flex flex-1 items-center justify-end gap-1 lg:gap-2"><SearchTrigger icon /><AccountLink /><RecentButton /><CompareLink /><WishlistLink /><CartLink /></div>
           </div>
           <MaisonNav data={data} />
         </div>

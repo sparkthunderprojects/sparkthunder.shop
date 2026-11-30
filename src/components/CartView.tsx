@@ -137,7 +137,7 @@ export function CartView({ elixir = ELIXIR_FALLBACK, luxe = false, recommended =
         {discount > 0 || promoOff > 0 || applied > 0 || wrapPence > 0 ? <p className="mt-1 flex justify-between text-lg"><span>{t("To pay")}</span><span className="font-bold">{money(subtotalPence + wrapPence - discount - promoOff - applied)}</span></p> : null}
         {elixirPoints > 0 ? (
           <div className={luxe ? "mt-5 flex items-start gap-3 bg-paper-2 p-4" : "mt-5 flex items-start gap-3 border border-ink/20 bg-paper p-4"} data-testid="elixir-points">
-            <svg viewBox="0 0 24 32" aria-hidden="true" className="mt-0.5 h-7 w-5 shrink-0 text-[#bd3141]"><path fill="currentColor" d="M12 0C12 0 0 14 0 21a12 12 0 0 0 24 0C24 14 12 0 12 0Z" /></svg>
+            {luxe ? <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-(--store-accent2)" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z" /></svg> : <svg viewBox="0 0 24 32" aria-hidden="true" className="mt-0.5 h-7 w-5 shrink-0 text-[#bd3141]"><path fill="currentColor" d="M12 0C12 0 0 14 0 21a12 12 0 0 0 24 0C24 14 12 0 12 0Z" /></svg>}
             <p className="text-sm">
               <span className="block text-lg font-bold">{t("Earn {points} Elixir Points with this order", { points: elixirPoints.toLocaleString(locale) })}</span>
               {t("Worth {value} towards future rewards across every Sparkthunder brand.", { value: money(elixirPointsValuePence(elixirPoints, elixir)) })}

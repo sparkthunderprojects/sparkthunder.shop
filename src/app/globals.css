@@ -252,3 +252,6 @@ html:has([data-home-split]) [data-header="slim"] { transition: background-color 
 @keyframes maison-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .maison-up { animation: maison-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .maison-up { animation: none; } }
+
+/* Maison stores set headings in the display face (Cormorant Garamond), as the template does. */
+body:has([data-header="maison"]) .serif { font-family: var(--font-display); font-style: normal; font-weight: 400; }
