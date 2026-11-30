@@ -267,4 +267,7 @@ export const home: Phrase[] = [
   ["View product", "Voir le produit", "Produkt ansehen", "Ver producto"],
   ["Colours on screen are a guide and can look different in real life.", "Les couleurs à l'écran sont indicatives et peuvent différer en réalité.", "Farben auf dem Bildschirm sind eine Orientierung und können in Wirklichkeit anders aussehen.", "Los colores en pantalla son orientativos y pueden verse distintos en la realidad."],
   ["Try it on", "Essayer", "Anprobieren", "Probar"],
+  ["Matte", "Mat", "Matt", "Mate"],
+  ["Satin", "Satiné", "Satin", "Satinado"],
+  ["Gloss", "Brillant", "Glanz", "Brillo"],
 ];

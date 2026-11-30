@@ -8,6 +8,7 @@ import { CHEEK_CENTRES, LIDS, LIPS_INNER, LIPS_OUTER, eyeshadowPolygon, faceWidt
 
 export type TryOnProduct = { slug: string; name: string; region: Region; image: string; pricePence: number; shades: { name: string; hex: string; pricePence: number }[] };
 type Landmarks = Pt[];
+type Finish = "matte" | "satin" | "gloss";
 type FaceMeshCtor = new (o: { locateFile: (f: string) => string }) => { setOptions(o: object): void; onResults(cb: (r: { multiFaceLandmarks?: Landmarks[] }) => void): void; send(i: { image: CanvasImageSource }): Promise<void>; close(): void };
 
 const BASE = "/try-on/mediapipe/";
@@ -17,7 +18,7 @@ const loadScript = () => new Promise<void>((ok, bad) => {
 });
 
 /** Paints one product's shade onto the face. Each layer is drawn on its own canvas, softened, then blended over the picture. */
-function paint(ctx: CanvasRenderingContext2D, lm: Landmarks, region: Region, rgb: [number, number, number], strength: number, w: number, h: number) {
+function paint(ctx: CanvasRenderingContext2D, lm: Landmarks, region: Region, rgb: [number, number, number], strength: number, w: number, h: number, finish: Finish = "satin") {
   const layer = document.createElement("canvas"); layer.width = w; layer.height = h;
   const l = layer.getContext("2d")!; const color = (a: number) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
   const fw = faceWidth(lm, w, h);
@@ -39,9 +40,27 @@ function paint(ctx: CanvasRenderingContext2D, lm: Landmarks, region: Region, rgb
   const blur = region === "cheeks" ? 0 : Math.max(1, fw * (region === "lips" ? 0.008 : 0.02));
   ctx.save(); ctx.filter = blur ? `blur(${blur}px)` : "none";
   // A solid layer for colour and a multiplied one so the lip lines and skin texture still show through.
-  ctx.globalAlpha = (region === "cheeks" ? 0.5 : 0.55) * strength; ctx.drawImage(layer, 0, 0);
+  const solid = region === "lips" ? { matte: 0.72, satin: 0.55, gloss: 0.48 }[finish] : region === "cheeks" ? 0.5 : 0.55;
+  ctx.globalAlpha = solid * strength; ctx.drawImage(layer, 0, 0);
   ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.35 * strength; ctx.drawImage(layer, 0, 0);
   ctx.restore();
+  if (region === "lips" && finish !== "matte") {
+    // A soft highlight on the lower lip and a thin one on the upper lip, clipped to the lips, so the colour reads as wet.
+    const pt = (i: number) => ({ x: lm[i].x * w, y: lm[i].y * h });
+    const clip = new Path2D();
+    for (const ring of [LIPS_OUTER, LIPS_INNER]) toPixels(lm, ring, w, h).forEach((p, i, a) => { if (!i) clip.moveTo(p.x, p.y); else clip.lineTo(p.x, p.y); if (i === a.length - 1) clip.closePath(); });
+    ctx.save(); ctx.clip(clip, "evenodd");
+    const lower = { x: (pt(14).x + pt(17).x) / 2, y: (pt(14).y + pt(17).y) / 2 }, up = upVector(lm, w, h);
+    const power = (finish === "gloss" ? 0.55 : 0.2) * strength;
+    const spot = (c: { x: number; y: number }, rx: number, ry: number, a: number) => {
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(Math.atan2(up.x, -up.y)); ctx.scale(rx, ry);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    };
+    spot(lower, fw * 0.1, fw * 0.025, power);
+    spot({ x: (pt(0).x + pt(13).x) / 2, y: (pt(0).y + pt(13).y) / 2 }, fw * 0.07, fw * 0.012, power * 0.6);
+    ctx.restore();
+  }
 }
 
 export function TryOn({ products, initialProduct, initialShade }: { products: TryOnProduct[]; initialProduct: string; initialShade: string }) {
@@ -52,20 +71,21 @@ export function TryOn({ products, initialProduct, initialShade }: { products: Tr
   const product = products.find((p) => p.slug === slug);
   const [shade, setShade] = useState(product?.shades.find((s) => s.name === initialShade)?.name ?? product?.shades[0]?.name ?? "");
   const [strength, setStrength] = useState(0.8);
+  const [finish, setFinish] = useState<Finish>("satin");
   const [mode, setMode] = useState<"idle" | "loading" | "live" | "photo" | "denied" | "error">("idle");
   const [noFace, setNoFace] = useState(false);
   const [added, setAdded] = useState(false);
   const video = useRef<HTMLVideoElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const mesh = useRef<InstanceType<FaceMeshCtor> | null>(null), stream = useRef<MediaStream | null>(null), raf = useRef(0), photo = useRef<HTMLImageElement | null>(null), last = useRef<Landmarks | null>(null);
-  const look = useRef({ region, product, shade, strength }); look.current = { region, product, shade, strength };
+  const look = useRef({ region, product, shade, strength, finish }); look.current = { region, product, shade, strength, finish };
 
   const draw = useCallback((src: CanvasImageSource, w: number, h: number, lm: Landmarks | null) => {
     const c = canvas.current; if (!c) return;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const ctx = c.getContext("2d")!; ctx.clearRect(0, 0, w, h); ctx.drawImage(src, 0, 0, w, h);
-    const { product: p, shade: sh, strength: st, region: rg } = look.current;
+    const { product: p, shade: sh, strength: st, region: rg, finish: fi } = look.current;
     const rgb = hexToRgb(p?.shades.find((s) => s.name === sh)?.hex ?? "");
-    if (lm && rgb && p && p.region === rg) paint(ctx, lm, rg, rgb, st, w, h);
+    if (lm && rgb && p && p.region === rg) paint(ctx, lm, rg, rgb, st, w, h, fi);
   }, []);
 
   const ensureMesh = useCallback(async () => {
@@ -75,7 +95,11 @@ export function TryOn({ products, initialProduct, initialShade }: { products: Tr
     const m = new FM({ locateFile: (f) => `${BASE}${f}` });
     m.setOptions({ maxNumFaces: 1, refineLandmarks: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
     m.onResults((r) => {
-      const lm = r.multiFaceLandmarks?.[0] ?? null; last.current = lm; setNoFace(!lm);
+      const raw = r.multiFaceLandmarks?.[0] ?? null;
+      // Live video: blend each point with where it was a moment ago so the colour does not shake. A still photo is used as it is.
+      const prev = last.current;
+      const lm = raw && prev && !photo.current && prev.length === raw.length ? raw.map((p, i) => ({ x: prev[i].x + (p.x - prev[i].x) * 0.55, y: prev[i].y + (p.y - prev[i].y) * 0.55 })) : raw;
+      last.current = lm; setNoFace(!lm);
       const src = look.current && (photo.current ?? video.current); const el = src as HTMLVideoElement | HTMLImageElement | null; if (!el) return;
       const w = (el as HTMLVideoElement).videoWidth || (el as HTMLImageElement).naturalWidth, h = (el as HTMLVideoElement).videoHeight || (el as HTMLImageElement).naturalHeight;
       if (w && h) draw(el, w, h, lm);
@@ -86,7 +110,7 @@ export function TryOn({ products, initialProduct, initialShade }: { products: Tr
   const stop = useCallback(() => { cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((tr) => tr.stop()); stream.current = null; }, []);
   useEffect(() => () => { stop(); mesh.current?.close(); }, [stop]);
   // Colour or strength changed on a still photo: repaint it.
-  useEffect(() => { const img = photo.current; if (mode === "photo" && img) draw(img, img.naturalWidth, img.naturalHeight, last.current); }, [mode, shade, slug, strength, region, draw]);
+  useEffect(() => { const img = photo.current; if (mode === "photo" && img) draw(img, img.naturalWidth, img.naturalHeight, last.current); }, [mode, shade, slug, strength, region, finish, draw]);
 
   async function startCamera() {
     setMode("loading"); setNoFace(false); photo.current = null;
@@ -165,6 +189,11 @@ export function TryOn({ products, initialProduct, initialShade }: { products: Tr
               {product?.shades.map((s) => <button key={s.name} role="radio" aria-checked={shade === s.name} aria-label={s.name} title={s.name} onClick={() => { setShade(s.name); setAdded(false); }} className={`h-10 w-10 rounded-full border-2 ${shade === s.name ? "border-ink ring-2 ring-ink/30 ring-offset-2" : "border-white shadow"}`} style={{ background: s.hex }} />)}
             </div>
           </div>
+          {region === "lips" ? (
+            <div role="radiogroup" aria-label={t("Finish")} className="flex gap-2">
+              {(["matte", "satin", "gloss"] as Finish[]).map((f) => <button key={f} role="radio" aria-checked={finish === f} onClick={() => setFinish(f)} className={`flex-1 border px-3 py-2 text-sm ${finish === f ? "border-ink bg-ink text-paper" : "border-ink/20"}`}>{{ matte: t("Matte"), satin: t("Satin"), gloss: t("Gloss") }[f]}</button>)}
+            </div>
+          ) : null}
           <div>
             <label htmlFor="tryon-strength" className="text-xs uppercase tracking-widest text-ink/60">{t("Intensity")}</label>
             <input id="tryon-strength" type="range" min={0.2} max={1} step={0.05} value={strength} onChange={(e) => setStrength(Number(e.target.value))} className="mt-2 w-full" />
