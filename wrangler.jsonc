@@ -8,5 +8,7 @@
   "observability": { "enabled": true },
   // Run the Worker close to the database when that is faster than running it next to the visitor.
   "ai": { "binding": "AI" },
+  // Transactional email through Cloudflare Email Service. Each store sends from its own domain, which must be onboarded under Email Sending.
+  "send_email": [{ "name": "EMAIL" }],
   "placement": { "mode": "smart" }
 }

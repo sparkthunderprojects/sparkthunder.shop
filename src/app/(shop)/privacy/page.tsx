@@ -49,6 +49,7 @@ export default async function PrivacyPage() {
       <ul>
         <li>{t("Stripe, to take payments.")}</li>
         <li>{t("Supabase, to store our database and handle sign-in.")}</li>
+        <li>{t("Cloudflare, to send order, gift card and account emails, and to forward emails you send to us.")}</li>
         <li>{t("Resend, to send order, gift card and account emails.")}</li>
         <li>{t("Printify and its print partners, who make and post items printed to order. They receive your name, delivery address, email and phone number for your delivery only.")}</li>
         <li>{t("Our hosting provider, to serve the website.")}</li>

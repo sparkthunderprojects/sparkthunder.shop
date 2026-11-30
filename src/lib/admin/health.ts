@@ -40,7 +40,7 @@ export function healthChecks(i: HealthInput): Check[] {
     : warns.length
       ? { id: "errors", label: "Warnings in the last 24 hours", severity: "amber", detail: `${warns.length} warning(s), latest: ${warns[0].message}`, href: "#events" }
       : { id: "errors", label: "Errors in the last 24 hours", severity: "green", detail: "None." });
-  const missing = [!i.setup.stripe && "a Stripe key", !i.setup.webhook && "the Stripe webhook secret", !i.setup.email && "email (Resend key and from-address)"].filter(Boolean) as string[];
+  const missing = [!i.setup.stripe && "a Stripe key", !i.setup.webhook && "the Stripe webhook secret", !i.setup.email && "email (Cloudflare email or a Resend key and from-address)"].filter(Boolean) as string[];
   out.push(missing.length
     ? { id: "setup", label: "Payments and email setup", severity: "red", detail: `Missing: ${missing.join(", ")}.`, href: "/admin/commerce" }
     : { id: "setup", label: "Payments and email setup", severity: "green", detail: "Stripe, webhook and email are set." });

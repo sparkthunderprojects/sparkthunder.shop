@@ -270,4 +270,5 @@ export const home: Phrase[] = [
   ["Matte", "Mat", "Matt", "Mate"],
   ["Satin", "Satiné", "Satin", "Satinado"],
   ["Gloss", "Brillant", "Glanz", "Brillo"],
+  ["Cloudflare, to send order, gift card and account emails, and to forward emails you send to us.", "Cloudflare, pour envoyer les e-mails de commande, de carte cadeau et de compte, et transférer les e-mails que vous nous envoyez.", "Cloudflare, um Bestell-, Geschenkkarten- und Kontoe-Mails zu versenden und E-Mails weiterzuleiten, die Sie uns schicken.", "Cloudflare, para enviar los correos de pedidos, tarjetas regalo y cuenta, y reenviar los correos que nos envías."],
 ];
