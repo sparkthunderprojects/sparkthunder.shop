@@ -9,11 +9,16 @@ import { getAllProducts, getCategories, getFranchises } from "@/lib/catalog";
 import { breadcrumbLd, itemListLd } from "@/lib/seo";
 import { buildMetadata } from "@/lib/seo-metadata";
 import { worldStyle } from "@/lib/theme";
+import { getTheme } from "@/lib/theme.server";
+import { getStore } from "@/lib/store";
+import { currentStoreId, DEFAULT_STORE_ID } from "@/lib/db/stores";
+import { MaisonListing } from "@/components/MaisonListing";
 
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
+  if ((await currentStoreId()) !== DEFAULT_STORE_ID) { const st = await getStore(); return buildMetadata({ title: t("Shop all"), description: st.description, path: "/shop" }); }
   return buildMetadata({
   title: t("All Official Merchandise"),
   description: t("Browse every official Sparkthunder product in one place: apparel, collectibles, drinkware, prints and tabletop gear from Knightverge, Occult Inc and more."),
@@ -25,6 +30,15 @@ export default async function ShopPage() {
   const { t } = await getT();
   const [products, categories, franchises] = await Promise.all([getAllProducts(), getCategories(), getFranchises()]);
   const nameBySlug = Object.fromEntries(franchises.map((f) => [f.slug, f.name]));
+  const theme = await getTheme();
+  if (theme.header === "maison") {
+    return (
+      <>
+        <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: "Shop", path: "/shop" }]), itemListLd("Shop", "/shop", products)]} />
+        <MaisonListing products={products} categoryNames={Object.fromEntries(categories.map((c) => [c.slug, c.name]))} title={t("Shop")} crumbs={[{ label: t("Home"), href: "/" }, { label: t("Shop") }]} />
+      </>
+    );
+  }
   const countIn = (pick: (p: (typeof products)[number]) => boolean) => products.filter(pick).length;
 
   return (

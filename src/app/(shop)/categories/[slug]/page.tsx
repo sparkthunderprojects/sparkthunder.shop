@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { Listing } from "@/components/Listing";
+import { MaisonListing } from "@/components/MaisonListing";
 import { CatalogueHead } from "@/components/CatalogueHead";
 import { getTheme } from "@/lib/theme.server";
 import { getCategory, getFranchises, getProducts } from "@/lib/catalog";
@@ -34,6 +35,14 @@ export default async function CategoryPage(props: PageProps<"/categories/[slug]"
   const [franchises, products, theme] = await Promise.all([getFranchises(), getProducts({ category: slug, franchise: franchiseFilter }), getTheme()]);
   const nameBySlug = Object.fromEntries(franchises.map((f) => [f.slug, f.name]));
   const path = `/categories/${slug}`;
+  if (theme.header === "maison") {
+    return (
+      <>
+        <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: category.name, path }]), itemListLd(category.name, path, products)]} />
+        <MaisonListing products={products} categoryNames={{ [slug]: category.name }} title={category.name} crumbs={[{ label: t("Home"), href: "/" }, { label: t("Shop"), href: "/shop" }, { label: category.name }]} />
+      </>
+    );
+  }
 
   return (
     <>

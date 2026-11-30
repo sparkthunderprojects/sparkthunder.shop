@@ -31,7 +31,7 @@ describe("store templates", () => {
     expect(starterById("misspetty")).toBe(MISSPETTY);
     expect(store.font).toBe("luxe"); expect(store.accent).toBe("#c98b7a"); expect(store.logoUrl).toBe("/petty/logo.svg");
     expect(theme.home.filter((x) => x.on).map((x) => x.id)).toEqual(["slides", "story", "new", "campaign", "featured", "journal", "rewards"]);
-    expect(theme.header).toBe("maison"); expect(theme.slides[0].image).toMatch(/^https:/); expect(theme.journal.items).toHaveLength(3); expect(theme.payments.items.map((x) => x.name)).toEqual(["Klarna", "Clearpay", "PayPal Pay in 3"]); expect(store.announcements.length).toBe(4);
+    expect(theme.header).toBe("maison"); expect(theme.slides[0].image).toMatch(/^https:/); expect(theme.journal.items).toHaveLength(3); expect(theme.payments.items.map((x) => x.name)).toEqual(["Klarna", "Clearpay", "PayPal Pay in 3"]); expect(store.announcements.length).toBe(4); expect(store.accent2).toBe("#b08d57"); expect(theme.menu.care.map((g) => g.title)).toEqual(["DIRECT ACCESS", "THE MAISON", "ACCOUNT"]); expect(theme.menu.types).toHaveLength(7); expect(theme.menu.editorial).toHaveLength(3); expect(theme.menu.campaign.title).toBe("The Autumn Rouge Collection");
     expect(theme.loyalty.joinHref).toBe("/elixir-points");
     for (const list of [MISSPETTY.franchises, MISSPETTY.categories, MISSPETTY.collections]) expect(new Set(list.map((x) => x.slug)).size).toBe(list.length);
   });

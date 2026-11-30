@@ -28,6 +28,8 @@ export type ThemeLayout = {
   campaign: { image: string; eyebrow: string; title: string; text: string; label: string; href: string };
   /** Three editorial cards ("Beauty Notes"). */
   journal: { eyebrow: string; title: string; items: { image: string; title: string; text: string; href: string }[] };
+  /** "Maison" header: the mega menus and the Menu drawer. Shop products and categories come from the catalogue; the rest is set here. */
+  menu: { types: MenuLink[]; extra: MenuLink[]; discover: MenuLink[]; editorial: { title: string; link: string; href: string; image: string }[]; campaign: { title: string; text: string; label: string; href: string; image: string }; bestSellersHref: string; limitedHref: string; careTitle: string; care: { title: string; items: { label: string; href: string; icon: string }[] }[] };
   /** The right-hand column of the rewards section: a heading and a few lines, each with an optional link. */
   payments: { eyebrow: string; title: string; items: { name: string; text: string; href: string }[] };
   /** Two full-screen image panels side by side for the "Split banner" home section. */
@@ -39,6 +41,7 @@ export type ThemeLayout = {
   /** The "Members club" banner: heading, up to three benefit lines and where Join goes. */
   loyalty: { title: string; text: string; bullets: string[]; joinLabel: string; joinHref: string; image: string };
 };
+export type MenuLink = { label: string; href: string };
 export type SplitPanel = { image: string; label: string; title: string; label1: string; href1: string; label2: string; href2: string };
 export type LookbookTile = { image: string; title: string; caption: string; href: string };
 export type HeroBanner = { eyebrow?: string; image: string; headline: string; text: string; label1: string; href1: string; label2: string; href2: string };
@@ -61,6 +64,7 @@ export const DEFAULT_THEME: ThemeLayout = {
   campaign: { image: "", eyebrow: "", title: "", text: "", label: "", href: "/shop" },
   journal: { eyebrow: "", title: "", items: [] },
   payments: { eyebrow: "", title: "", items: [] },
+  menu: { types: [], extra: [], discover: [], editorial: [], campaign: { title: "", text: "", label: "", href: "/shop", image: "" }, bestSellersHref: "/shop", limitedHref: "/shop", careTitle: "Customer Care", care: [] },
   split: [], slides: [], lookbook: [], loyalty: { title: "", text: "", bullets: [], joinLabel: "Join", joinHref: "/account", image: "" },
 };
 
@@ -68,6 +72,7 @@ const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 const link = (v: unknown) => { const x = txt(v, 300); return /^(\/|#|https:\/\/)/.test(x) ? x : ""; };
 const img = (v: unknown) => { const x = txt(v, 500); return /^(\/|https:\/\/)/.test(x) ? x : ""; };
 
+const links = (v: unknown): MenuLink[] => (Array.isArray(v) ? v : []).map((b) => ({ label: txt(b?.label, 50), href: link(b?.href) || "/" })).filter((b) => b.label).slice(0, 10);
 const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T => (typeof v === "string" && (list as readonly string[]).includes(v) ? (v as T) : fallback);
 
 /** Clean layout settings: unknown values fall back, home sections are de-duplicated, and every section is always present exactly once. */
@@ -91,6 +96,13 @@ export function normaliseTheme(raw: Partial<ThemeLayout> | null | undefined): Th
     campaign: { image: img(r.campaign?.image), eyebrow: txt(r.campaign?.eyebrow, 60), title: txt(r.campaign?.title, 80), text: txt(r.campaign?.text, 240), label: txt(r.campaign?.label, 30), href: link(r.campaign?.href) || "/shop" },
     journal: { eyebrow: txt(r.journal?.eyebrow, 60), title: txt(r.journal?.title, 80), items: (Array.isArray(r.journal?.items) ? r.journal.items : []).map((b) => ({ image: img(b?.image), title: txt(b?.title, 80), text: txt(b?.text, 160), href: link(b?.href) || "/" })).filter((b) => b.title).slice(0, 3) },
     payments: { eyebrow: txt(r.payments?.eyebrow, 60), title: txt(r.payments?.title, 80), items: (Array.isArray(r.payments?.items) ? r.payments.items : []).map((b) => ({ name: txt(b?.name, 40), text: txt(b?.text, 120), href: link(b?.href) })).filter((b) => b.name).slice(0, 4) },
+    menu: {
+      types: links(r.menu?.types), extra: links(r.menu?.extra), discover: links(r.menu?.discover),
+      editorial: (Array.isArray(r.menu?.editorial) ? r.menu.editorial : []).map((b) => ({ title: txt(b?.title, 80), link: txt(b?.link, 40), href: link(b?.href) || "/", image: img(b?.image) })).filter((b) => b.title).slice(0, 3),
+      campaign: { title: txt(r.menu?.campaign?.title, 80), text: txt(r.menu?.campaign?.text, 200), label: txt(r.menu?.campaign?.label, 40), href: link(r.menu?.campaign?.href) || "/shop", image: img(r.menu?.campaign?.image) },
+      bestSellersHref: link(r.menu?.bestSellersHref) || "/shop", limitedHref: link(r.menu?.limitedHref) || "/shop", careTitle: txt(r.menu?.careTitle, 40) || d.menu.careTitle,
+      care: (Array.isArray(r.menu?.care) ? r.menu.care : []).map((g) => ({ title: txt(g?.title, 40), items: (Array.isArray(g?.items) ? g.items : []).map((i) => ({ label: txt(i?.label, 60), href: link(i?.href) || "/", icon: txt(i?.icon, 20) })).filter((i) => i.label).slice(0, 10) })).filter((g) => g.title && g.items.length).slice(0, 4),
+    },
     home, storyTitle: typeof r.storyTitle === "string" ? r.storyTitle.trim().slice(0, 80) : d.storyTitle, storyText: typeof r.storyText === "string" ? r.storyText.trim().slice(0, 1500) : d.storyText,
   };
 }

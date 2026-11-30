@@ -18,6 +18,7 @@ export type StoreSettings = {
   logoHeight: number;
   logoLabel: string;       // small word under the logo, e.g. SHOP. Empty = none
   accent: string;          // buttons, highlights, price slider
+  accent2: string;         // second accent for small caps labels (e.g. gold). Empty = same as the accent
   dark: string;            // header, footer and dark sections
   light: string;           // page background
   text: string;            // text colour on light areas
@@ -46,6 +47,7 @@ export const DEFAULT_STORE: StoreSettings = {
   logoHeight: 186,
   logoLabel: "SHOP",
   accent: "#ffd400",
+  accent2: "",
   dark: "#000000",
   light: "#ffffff",
   text: "#0b0b0c",
@@ -79,7 +81,7 @@ export function normaliseStore(raw: Partial<StoreSettings> | null | undefined): 
     logoWidth: Math.min(4000, Math.max(20, Math.round(Number(r.logoWidth) || d.logoWidth))),
     logoHeight: Math.min(4000, Math.max(20, Math.round(Number(r.logoHeight) || d.logoHeight))),
     logoLabel: str(r.logoLabel, d.logoLabel, 14),
-    accent: hex(r.accent, d.accent), dark: hex(r.dark, d.dark), light: hex(r.light, d.light), text: hex(r.text, d.text),
+    accent: hex(r.accent, d.accent), accent2: HEX.test(String(r.accent2 ?? "")) ? String(r.accent2) : "", dark: hex(r.dark, d.dark), light: hex(r.light, d.light), text: hex(r.text, d.text),
     font,
     radius: Math.min(32, Math.max(0, Math.round(Number(r.radius ?? d.radius)))),
     uppercaseButtons: r.uppercaseButtons === true,
@@ -101,6 +103,7 @@ export function storeCssVars(s: StoreSettings): CSSProperties {
   const f = FONT_PRESETS[s.font];
   return {
     ["--color-bolt" as string]: s.accent,
+    ["--store-accent2" as string]: s.accent2 || s.accent,
     ["--color-on-accent" as string]: readableOn(s.accent),
     ["--color-paper" as string]: s.light,
     ["--color-ink" as string]: s.text,

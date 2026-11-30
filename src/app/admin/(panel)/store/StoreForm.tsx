@@ -73,6 +73,7 @@ export function StoreForm({ initial, defaults, media }: { initial: StoreSettings
       <section className="adm-card"><h2>Colours</h2>
         <div className="adm-grid adm-g4">
           <Colour label="Accent" value={s.accent} onChange={(v) => set("accent", v)} hint="Buttons and highlights." />
+          <Colour label="Second accent" value={s.accent2 || s.accent} onChange={(v) => set("accent2", v)} hint="Small capital labels above headings (luxe layout). Leave the same as Accent to use one colour." />
           <Colour label="Dark" value={s.dark} onChange={(v) => set("dark", v)} hint="Header, footer, dark sections." />
           <Colour label="Page background" value={s.light} onChange={(v) => set("light", v)} />
           <Colour label="Text" value={s.text} onChange={(v) => set("text", v)} hint="On light areas." />

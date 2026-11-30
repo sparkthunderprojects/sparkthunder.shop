@@ -246,3 +246,9 @@ html:has([data-home-split]) [data-header="slim"] { transition: background-color 
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ticker { animation: ticker-scroll 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+@keyframes maison-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.maison-slide { animation: maison-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .maison-slide { animation: none; } }
+@keyframes maison-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.maison-up { animation: maison-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .maison-up { animation: none; } }

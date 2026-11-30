@@ -24,7 +24,7 @@ export async function StoreHome({ store, products, categories, theme = DEFAULT_T
   const picks = products.filter((p) => p.isFeatured).slice(0, 5);
   const luxe = theme.header === "maison";
   const unopt = (u: string) => u.startsWith("https://") || u.endsWith(".svg");
-  const eyebrow = "text-[11px] uppercase tracking-[0.3em] text-bolt";
+  const eyebrow = "text-[11px] uppercase tracking-[0.3em] text-(--store-accent2)";
   const outline = "inline-flex items-center gap-2 border border-ink/30 px-10 py-4 text-[11px] uppercase tracking-[0.25em] transition-colors hover:border-ink hover:bg-ink hover:text-paper";
   const solid = "inline-flex items-center gap-3 bg-white px-10 py-4 text-[11px] uppercase tracking-[0.25em] text-black transition-colors duration-500 hover:bg-bolt hover:text-white";
   const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? "";
@@ -49,7 +49,7 @@ export async function StoreHome({ store, products, categories, theme = DEFAULT_T
   const luxeHead = (id: string, eb: string, title: string) => (
     <div className="text-center">{eb && <p className={`${eyebrow} mb-3`}>{eb}</p>}<h2 id={id} className="display text-4xl normal-case sm:text-5xl">{title}</h2></div>
   );
-  const wrap = (id: string, node: React.ReactNode) => (node ? <div key={id} className="px-(--gutter)" data-home-section={id}>{node}</div> : null);
+  const wrap = (id: string, node: React.ReactNode) => (node ? <div key={id} id={id} className="px-(--gutter) scroll-mt-40" data-home-section={id}>{node}</div> : null);
 
   const sections: Record<HomeSectionId, () => React.ReactNode> = {
     hero: () => (

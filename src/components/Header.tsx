@@ -6,6 +6,7 @@ import { CatalogueMenu } from "@/components/CatalogueMenu";
 import { AccountLink } from "@/components/AccountLink";
 import { CartLink } from "@/components/CartLink";
 import { MobileMenu } from "@/components/MobileMenu";
+import { MaisonMenuButton, MaisonNav } from "@/components/MaisonMenu";
 import { RecentButton } from "@/components/RecentButton";
 import { SearchTrigger } from "@/components/SearchTrigger";
 import { WishlistLink } from "@/components/WishlistLink";
@@ -35,31 +36,42 @@ function MiniProduct({ p }: { p: Product }) {
 export async function Header() {
   const [franchises, categories, products, store, theme, { t }] = await Promise.all([getFranchises(), getCategories(), getAllProducts(), getStore(), getTheme(), getT()]);
   if (theme.header === "maison") {
-    // Luxe beauty header: scrolling ticker, then a light bar with MENU on the left, a centred logo and the tools on the right, then a centred row of links.
+    // Luxe beauty header, built to the Miss Petty template: ticker, light bar with Menu (opens the dark Customer Care drawer), centred logo and tools, then a row of links whose Shop and Discover open mega menus.
     const ticker = store.announcements.map((a) => a.text);
-    const links = [{ label: t("nav.shop"), href: "/shop" }, ...categories.slice(0, 2).map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), { label: t("nav.new"), href: "/new" }, { label: "Elixir Points", href: "/elixir-points" }];
+    const m = theme.menu;
+    const img = (p: Product) => p.images[0] ?? `/art/${p.slug}`;
+    const card = (p: Product, tag: string) => ({ slug: p.slug, name: p.name, image: img(p), pricePence: p.pricePence, tag });
+    const shopLinks = [{ label: t("nav.allMerch"), href: "/shop" }, ...categories.map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), { label: t("nav.new"), href: "/new" }, { label: t("Best sellers"), href: m.bestSellersHref }, { label: t("Limited editions"), href: m.limitedHref }];
+    const care0 = m.care[0]?.items.filter((i) => i.href !== "/track-order") ?? [];
+    const mobileDiscover = [...m.discover, ...care0].filter((l, i, all) => all.findIndex((x) => x.label === l.label) === i);
+    const data = {
+      name: store.name, logo: { src: store.logoUrl, width: store.logoWidth, height: store.logoHeight },
+      shopLinks, types: m.types, extra: m.extra, discover: m.discover,
+      newItems: products.filter((p) => p.isNew).slice(0, 3).map((p) => card(p, t("New"))),
+      bestItems: products.filter((p) => p.bestSeller || p.isFeatured).slice(0, 3).map((p) => card(p, t("Bestseller"))),
+      bestHref: m.bestSellersHref, editorial: m.editorial, campaign: m.campaign, careTitle: m.careTitle, care: m.care,
+      mobileShop: shopLinks, mobileDiscover,
+    };
     return (
-      <header className="sticky top-0 z-40 bg-paper text-ink" data-header="maison">
+      <header className="sticky top-0 z-50 bg-paper text-ink" data-header="maison">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-bolt focus:px-3 focus:py-2">{t("skip")}</a>
         {ticker.length > 0 && (
-          <div className="theme-dark overflow-hidden bg-(--store-dark) text-[10px] uppercase tracking-[0.3em] text-white/80" aria-label={t("Announcements")}>
+          <div className="theme-dark overflow-hidden border-b border-white/10 bg-(--store-dark) text-[11px] font-light uppercase tracking-[0.25em] text-white/85" aria-label={t("Announcements")}>
             <div className="ticker flex w-max whitespace-nowrap py-2.5">
-              {[0, 1].map((k) => <div key={k} aria-hidden={k === 1} className="flex shrink-0">{[...ticker, ...ticker].map((x, i) => <span key={i} className="px-10">{x}</span>)}</div>)}
+              {[0, 1].map((k) => <div key={k} aria-hidden={k === 1} className="flex shrink-0 items-center">{ticker.map((x, i) => <span key={i} className="flex shrink-0 items-center"><span className="px-8">{x}</span><span className="text-bolt/60">•</span></span>)}</div>)}
             </div>
           </div>
         )}
-        <div className="relative flex h-[72px] items-center justify-between border-b border-ink/10 px-(--gutter)">
-          <div className="flex items-center text-[11px] uppercase tracking-[0.25em]">
-            <MobileMenu always franchises={franchises.map(({ slug, name }) => ({ slug, name }))} categories={categories.map(({ slug, name }) => ({ slug, name }))} />
+        <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
+          <div className="relative flex h-20 items-center justify-between lg:h-24">
+            <div className="flex flex-1 items-center"><MaisonMenuButton data={data} /></div>
+            <Link href="/" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center" aria-label={t("nav.home", { name: store.name })}>
+              {store.logoUrl ? <Image src={store.logoUrl} alt={store.legalName} width={store.logoWidth} height={store.logoHeight} priority unoptimized className="h-12 w-auto object-contain sm:h-16 lg:h-20" /> : <span className="display text-3xl">{store.name}</span>}
+            </Link>
+            <div className="flex flex-1 items-center justify-end gap-1 lg:gap-2"><SearchTrigger icon /><RegionFlag /><RecentButton /><AccountLink /><WishlistLink /><CartLink /></div>
           </div>
-          <Link href="/" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center" aria-label={t("nav.home", { name: store.name })}>
-            {store.logoUrl ? <Image src={store.logoUrl} alt={store.legalName} width={store.logoWidth} height={store.logoHeight} priority unoptimized className="h-12 w-auto" /> : <span className="display text-3xl">{store.name}</span>}
-          </Link>
-          <div className="flex items-center gap-1"><div className="hidden md:block"><SearchTrigger icon /></div><RegionFlag /><RecentButton /><AccountLink /><WishlistLink /><CartLink /></div>
+          <MaisonNav data={data} />
         </div>
-        <nav aria-label="Primary" className="hidden justify-center gap-10 whitespace-nowrap border-b border-ink/10 py-3 text-[11px] uppercase tracking-[0.25em] lg:flex">
-          {links.map((l) => <Link key={l.href} href={l.href as never} className="hover:text-bolt">{l.label}</Link>)}
-        </nav>
       </header>
     );
   }
