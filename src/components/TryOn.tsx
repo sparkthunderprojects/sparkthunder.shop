@@ -110,7 +110,13 @@ export function TryOn({ products, initialProduct, initialShade }: { products: Tr
   }
   const pick = (r: Region) => { setRegion(r); const p = products.find((x) => x.region === r); if (p) { setSlug(p.slug); setShade(p.shades[0].name); } setAdded(false); };
   const chosen = product?.shades.find((s) => s.name === shade);
-  const add = () => { if (!product || !chosen) return; cart.add({ slug: `${product.slug}::${chosen.name}`, name: `${product.name} - ${chosen.name}`, pricePence: chosen.pricePence, image: product.image, variant: chosen.name }, 1); setAdded(true); };
+  const add = () => {
+    if (!product || !chosen) return;
+    // Inside the Miss Petty app the page hands the shade to the app's own basket instead of the website's.
+    const bridge = (window as unknown as { ReactNativeWebView?: { postMessage(m: string): void } }).ReactNativeWebView;
+    if (bridge) { bridge.postMessage(JSON.stringify({ type: "add", slug: product.slug, name: product.name, variant: chosen.name, pricePence: chosen.pricePence, image: product.image })); setAdded(true); return; }
+    cart.add({ slug: `${product.slug}::${chosen.name}`, name: `${product.name} - ${chosen.name}`, pricePence: chosen.pricePence, image: product.image, variant: chosen.name }, 1); setAdded(true);
+  };
   const labels: Record<Region, string> = { lips: t("Lips"), cheeks: t("Cheeks"), eyes: t("Eyes") };
   const regions = (["lips", "cheeks", "eyes"] as Region[]).filter((r) => products.some((p) => p.region === r));
 
