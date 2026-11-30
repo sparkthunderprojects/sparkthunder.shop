@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MaisonContact } from "@/components/MaisonPages";
 import { getTheme } from "@/lib/theme.server";
 import { getStore } from "@/lib/store";
+import { clip } from "@/lib/seo";
 import { buildMetadata } from "@/lib/seo-metadata";
 import { getCommerce } from "@/lib/commerce";
 
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const d = await page();
   if (!d) return { title: "Not found", robots: { index: false } };
   const store = await getStore();
-  return buildMetadata({ title: String(d.heroTitle ?? d.title), description: String(d.heroText ?? d.text ?? store.description), path: "/contact" });
+  return buildMetadata({ title: String(d.heroTitle ?? d.title), description: clip([d.heroText, Array.isArray(d.story) ? d.story[0] : Array.isArray(d.about) ? d.about[0] : d.text, store.description].filter((x) => typeof x === "string" && x).join(" ") || store.description), path: "/contact" });
 }
 
 export default async function Page() {
