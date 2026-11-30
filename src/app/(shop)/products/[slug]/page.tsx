@@ -15,6 +15,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { productImagePath } from "@/lib/card";
 import { getAllProducts, getCategory, getCompleteTheSet, getFranchise, getFranchises, getProduct, getRelatedProducts } from "@/lib/catalog";
+import { getStore } from "@/lib/store";
 import { characterName, characterSlugs } from "@/lib/characters";
 import { FrequentlyBought } from "@/components/FrequentlyBought";
 import { getSalesStats } from "@/lib/sales";
@@ -43,7 +44,9 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">): Pr
   const { slug } = await props.params;
   const p = await getProduct(slug);
   if (!p) return { title: "Product not found", robots: { index: false } };
-  const f = await getFranchise(p.franchiseSlug);
+  const [f0, st] = await Promise.all([getFranchise(p.franchiseSlug), getStore()]);
+  // A product line named after the store itself would repeat the brand in the title ("... - Miss Petty | £42 | Miss Petty").
+  const f = f0 && f0.name.trim().toLowerCase() === st.name.trim().toLowerCase() ? null : f0;
   const seo = productSeo(p, f);
   return buildMetadata({ title: seo.title, description: seo.description, path: seo.path, image: seo.image, noindex: seo.noindex, canonical: seo.canonical });
 }

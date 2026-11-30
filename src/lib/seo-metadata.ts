@@ -37,14 +37,15 @@ export async function buildMetadata(opts: {
       locale: LOCALE_INFO[locale].og,
       title: plain,
       description: opts.description,
-      ...((img ?? settings.defaultOgImage) ? { images: [{ url: img ?? settings.defaultOgImage }] } : {}),
+      // A page-level openGraph replaces the file-based share card, so name it here: the store's own generated card is the fallback.
+      images: [{ url: img ?? (settings.defaultOgImage || "/opengraph-image") }],
     },
     twitter: {
       card: "summary_large_image",
       ...((settings.twitterHandle || (await currentStoreId()) === DEFAULT_STORE_ID) ? { site: settings.twitterHandle || SITE.twitter } : {}),
       title: plain,
       description: opts.description,
-      ...((img ?? settings.defaultOgImage) ? { images: [img ?? settings.defaultOgImage] } : {}),
+      images: [img ?? (settings.defaultOgImage || "/opengraph-image")],
     },
   };
 }
