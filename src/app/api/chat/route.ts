@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { rateLimit, LIMITS } from "@/lib/ratelimit";
 import { retrieve, articleHref, articleText } from "@/lib/chat/retrieve";
 import { systemPrompt, cleanTurns, splitReply } from "@/lib/chat/prompt";
-import { askAi } from "@/lib/chat/ai";
+import { askAi, lastAiStatus } from "@/lib/chat/ai";
 
 export const dynamic = "force-dynamic";
 
@@ -30,15 +30,16 @@ export async function POST(req: Request) {
     deliveryLines: ctx.deliveryLines, freeOver: ctx.freeOverPence ? `Free delivery over ${ctx.freeOverPence / 100}.` : "", countries: ctx.countries.slice(0, 40),
   };
   const raw = await askAi(systemPrompt(facts, found), turns);
+  const h = { "x-chat-ai": lastAiStatus };
   if (raw) {
     const { text, team } = splitReply(raw);
-    if (text) return NextResponse.json({ reply: text, links: team ? [] : links, handoff: team });
+    if (text) return NextResponse.json({ reply: text, links: team ? [] : links, handoff: team }, { headers: h });
   }
   // The assistant is unavailable: answer straight from the best matching help article.
   if (found.length) {
     const a = found[0].article;
     const first = articleText(a).split("\n").filter(Boolean).slice(0, 3).join(" ").slice(0, 600);
-    return NextResponse.json({ reply: first || a.summary, links, handoff: false });
+    return NextResponse.json({ reply: first || a.summary, links, handoff: false }, { headers: h });
   }
-  return NextResponse.json({ reply: t("I am not sure about that one. Would you like to message the team?"), links: [], handoff: true });
+  return NextResponse.json({ reply: t("I am not sure about that one. Would you like to message the team?"), links: [], handoff: true }, { headers: h });
 }
