@@ -31,7 +31,8 @@ export function MaisonCard({ product: p, category, index = 0, variant = "grid", 
   const compared = inCompare(p.slug);
   const canBuy = p.inStock;
   const buy = () => {
-    add({ slug: p.slug, name: p.name, pricePence: p.pricePence, image: first, variant: shades[shade] }, 1);
+    const v = shades[shade];
+    add(v ? { slug: `${p.slug}::${v}`, name: `${p.name} - ${v}`, pricePence: p.pricePence, image: first, href: `/products/${p.slug}`, variant: v } : { slug: p.slug, name: p.name, pricePence: p.pricePence, image: first, href: `/products/${p.slug}` }, 1);
     setAdded(true); setTimeout(() => setAdded(false), 1500);
   };
   const dots = (n: number, size = "h-3.5 w-3.5") => (

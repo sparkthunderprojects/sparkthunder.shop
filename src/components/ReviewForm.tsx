@@ -16,7 +16,7 @@ async function shrink(file: File, maxEdge = 1400): Promise<File> {
   } catch { return file; }
 }
 
-export function ReviewForm({ slug, name }: { slug: string; name: string }) {
+export function ReviewForm({ slug, name, neutral = false }: { slug: string; name: string; neutral?: boolean }) {
   const [el, setEl] = useState<Eligibility | null>(null);
   const { t } = useT();
   const [rating, setRating] = useState(0);
@@ -25,7 +25,7 @@ export function ReviewForm({ slug, name }: { slug: string; name: string }) {
   useEffect(() => { reviewEligibilityAction(slug).then(setEl).catch(() => setEl({ state: "unavailable" })); }, [slug]);
 
   if (!el) return null;
-  if (el.state === "anon") return <p className="text-muted">{t("Bought this?")} <Link className="font-bold underline underline-offset-4" href={`/account/login?next=/products/${slug}`}>{t("Sign in with your Sparkthunder ID")}</Link> {t("to leave a review.")}</p>;
+  if (el.state === "anon") return <p className="text-muted">{t("Bought this?")} <Link className="font-bold underline underline-offset-4" href={`/account/login?next=/products/${slug}`}>{neutral ? t("Sign in") : t("Sign in with your Sparkthunder ID")}</Link> {t("to leave a review.")}</p>;
   if (el.state === "not_buyer") return <p className="text-muted">{t("Only customers who have bought this product can review it.")}</p>;
   if (el.state === "already") return <p className="text-muted">{t("Thanks, you have already reviewed this product.")}</p>;
   if (el.state === "unavailable") return null;

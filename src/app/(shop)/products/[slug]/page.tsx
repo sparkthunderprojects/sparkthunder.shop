@@ -29,6 +29,8 @@ import { buildMetadata } from "@/lib/seo-metadata";
 import { Price } from "@/components/Currency";
 import { worldStyle } from "@/lib/theme";
 import { getTheme } from "@/lib/theme.server";
+import { MaisonProduct } from "@/components/MaisonProduct";
+import { MaisonCard } from "@/components/MaisonListing";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -63,6 +65,51 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
     getQuestions(slug),
   ]);
   const theme = await getTheme();
+  if (theme.header === "maison") {
+    const sameCat = relatedAll.filter((p) => p.categorySlug === product.categorySlug);
+    const rel = (sameCat.length >= 3 ? sameCat : [...sameCat, ...relatedAll.filter((p) => p.categorySlug !== product.categorySlug)]).slice(0, 3);
+    const ing = (product.details.find((d) => d.startsWith("Key ingredients:")) ?? "").replace("Key ingredients:", "").split(",").map((x) => x.trim()).filter(Boolean);
+    const pp = theme.product;
+    return (
+      <div>
+        <JsonLd data={[
+          productLd(product, franchise, category, reviews),
+          breadcrumbLd([{ name: "Home", path: "/" }, ...(category ? [{ name: category.name, path: `/categories/${category.slug}` }] : []), { name: product.name, path: `/products/${product.slug}` }]),
+        ]} />
+        <div className="pt-6">
+          <Breadcrumbs items={[{ name: t("Home"), href: "/" }, ...(category ? [{ name: category.name, href: `/categories/${category.slug}` }] : []), { name: product.name }]} />
+        </div>
+        <div className="mt-4 pb-16">
+          <MaisonProduct
+            product={toQuick(product, "")}
+            category={category ? { name: category.name, href: `/categories/${category.slug}` } : null}
+            description={product.description}
+            ingredients={ing}
+            rating={{ average: reviews.average, count: reviews.count }}
+            reviews={reviews.reviews}
+            questions={questions}
+            trust={pp.trust}
+            benefits={pp.benefits}
+            ingredientsNote={pp.ingredientsNote}
+            bagLabel={pp.bagLabel}
+          />
+        </div>
+        <RecentTracker slug={product.slug} />
+        {rel.length > 0 && (
+          <section className="border-t border-ink/10 py-16 lg:py-20" aria-labelledby="related-h">
+            <div className="mb-10 text-center">
+              <p className="mb-3 text-[11px] uppercase tracking-[0.25em] text-(--store-accent2)">{pp.relatedEyebrow || t("You may also like")}</p>
+              <h2 id="related-h" className="serif text-3xl lg:text-4xl">{pp.relatedTitle || t("Related Products")}</h2>
+            </div>
+            <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
+              {rel.map((p, i) => <MaisonCard key={p.slug} product={p} category={category?.name ?? ""} index={i} />)}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
   const stacked = theme.productPage === "stacked";
   const cat = theme.card === "catalogue"; // the reference layout: full-height gallery left, narrow details column right
   const stats = await getSalesStats();

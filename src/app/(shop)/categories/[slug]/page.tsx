@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
+import { getStore } from "@/lib/store";
+import { currentStoreId, DEFAULT_STORE_ID } from "@/lib/db/stores";
+import { clip } from "@/lib/seo";
 import { Listing } from "@/components/Listing";
 import { MaisonListing } from "@/components/MaisonListing";
 import { CatalogueHead } from "@/components/CatalogueHead";
@@ -21,6 +24,8 @@ export async function generateMetadata(props: PageProps<"/categories/[slug]">): 
   if (!c) return { title: t("Category not found"), robots: { index: false } };
   // Filtered views are a faceted-navigation duplicate: canonical to the base page, keep out of the index.
   const seo = categorySeo(c);
+  // Other stores must not carry the default store's wording.
+  if ((await currentStoreId()) !== DEFAULT_STORE_ID) { const st = await getStore(); if (!c.seoTitle?.trim()) seo.title = c.name; if (!c.seoDescription?.trim()) seo.description = clip(`${c.description || st.description}`); }
   return buildMetadata({ title: seo.title, description: seo.description, path: seo.path, image: seo.image, noindex: seo.noindex || Boolean(franchise) });
 }
 

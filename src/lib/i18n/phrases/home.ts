@@ -1,5 +1,16 @@
 import type { Phrase } from "./index";
 export const home: Phrase[] = [
+  ["Description", "Description", "Beschreibung", "Descripción"],
+  ["Benefits", "Bienfaits", "Vorteile", "Beneficios"],
+  ["Key ingredients", "Ingrédients clés", "Wichtige Inhaltsstoffe", "Ingredientes clave"],
+  ["Reviews ({n})", "Avis ({n})", "Bewertungen ({n})", "Reseñas ({n})"],
+  ["{n} reviews", "{n} avis", "{n} Bewertungen", "{n} reseñas"],
+  ["Add to Bag", "Ajouter au sac", "In die Tasche", "Añadir a la bolsa"],
+  ["Added to Bag", "Ajouté au sac", "In der Tasche", "Añadido a la bolsa"],
+  ["Previous image", "Image précédente", "Vorheriges Bild", "Imagen anterior"],
+  ["Next image", "Image suivante", "Nächstes Bild", "Imagen siguiente"],
+  ["Related Products", "Produits similaires", "Ähnliche Produkte", "Productos relacionados"],
+  ["Shade", "Teinte", "Farbton", "Tono"],
   ["The Hexleys: not your ordinary family. New drop coming soon", "Les Hexley : pas une famille ordinaire. Nouveau drop bientôt", "Die Hexleys: keine gewöhnliche Familie. Neuer Drop in Kürze", "Los Hexley: no es una familia cualquiera. Nuevo lanzamiento próximamente"],
   ["Not Your Ordinary Family", "Pas une famille ordinaire", "Keine gewöhnliche Familie", "No es una familia cualquiera"],
   ["New Drop Coming Soon", "Nouveau drop bientôt", "Neuer Drop in Kürze", "Nuevo lanzamiento próximamente"],
