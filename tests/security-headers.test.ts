@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
 
 const get = (h: { key: string; value: string }[], k: string) => h.find((x) => x.key === k)?.value;
@@ -18,6 +18,15 @@ describe("security headers", () => {
     expect(hosts.sort()).toEqual(["https://connect.facebook.net", "https://www.googletagmanager.com"]);
     expect(script).not.toMatch(/\*/);
   });
+  it("allows eval and the camera on the try-on page only", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.resetModules();
+    const m = await import("@/lib/security-headers");
+    expect(m.contentSecurityPolicy()).not.toContain("'unsafe-eval'");
+    expect(m.contentSecurityPolicy({ tryOn: true })).toContain("'unsafe-eval'");
+    vi.unstubAllEnvs();
+    expect(get(securityHeaders({ tryOn: true }), "Permissions-Policy")).toContain("camera=(self)");
+  });
   it("never lets the admin be framed", () => {
     const h = securityHeaders({ admin: true });
     expect(get(h, "X-Frame-Options")).toBe("DENY");
@@ -27,7 +36,7 @@ describe("security headers", () => {
     const h = securityHeaders();
     expect(get(h, "X-Content-Type-Options")).toBe("nosniff");
     expect(get(h, "Referrer-Policy")).toBe("strict-origin-when-cross-origin");
-    expect(get(h, "Permissions-Policy")).toContain("camera=(self)");
+    expect(get(h, "Permissions-Policy")).toContain("camera=()");
   });
   it("can be switched to report-only or off without a redeploy of code", () => {
     process.env.SPARK_CSP = "report-only";

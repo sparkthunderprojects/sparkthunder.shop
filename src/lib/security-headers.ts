@@ -9,11 +9,11 @@
  */
 const dev = process.env.NODE_ENV !== "production";
 
-export function contentSecurityPolicy(opts: { admin?: boolean } = {}): string {
+export function contentSecurityPolicy(opts: { admin?: boolean; tryOn?: boolean } = {}): string {
   const analytics = ["https://www.googletagmanager.com", "https://connect.facebook.net"];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", ...(dev ? ["'unsafe-eval'"] : []), ...analytics],
+    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", ...(dev || opts.tryOn ? ["'unsafe-eval'"] : []), ...analytics],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
@@ -30,13 +30,13 @@ export function contentSecurityPolicy(opts: { admin?: boolean } = {}): string {
 
 type Header = { key: string; value: string };
 
-export function securityHeaders(opts: { admin?: boolean } = {}): Header[] {
+export function securityHeaders(opts: { admin?: boolean; tryOn?: boolean } = {}): Header[] {
   const mode = process.env.SPARK_CSP;
   const list: Header[] = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: opts.admin ? "DENY" : "SAMEORIGIN" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(self), interest-cohort=()" },
+    { key: "Permissions-Policy", value: `camera=${opts.tryOn ? "(self)" : "()"}, microphone=(), geolocation=(), payment=(self), interest-cohort=()` },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
     { key: "X-DNS-Prefetch-Control", value: "on" },
   ];
