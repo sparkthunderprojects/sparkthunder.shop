@@ -4,7 +4,7 @@ import { refundEmail } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
 import { changeBalance, getCardByCode } from "@/lib/giftcards/ledger";
 import { awardPoints } from "@/lib/rewards";
-import { eligibleGbp, elixirEnabled, elixirRefund } from "@/lib/elixir";
+import { eligibleGbp, elixirEnabled, elixirKeyFor, elixirRefund } from "@/lib/elixir";
 import type { OrderRow } from "./fulfil";
 import { stockItems } from "./stock";
 import { getStoreSecrets } from "@/lib/secrets";
@@ -154,13 +154,14 @@ export async function processRefund(db: Db, stripe: RefundStripe | null, storeId
   }
 
   // 4b. Take back Elixir Points in proportion to the refund (Elixir never takes back more than was earned).
-  if (r.take_points && steps.elixir === undefined && elixirEnabled()) {
+  const elixirKey = r.take_points && steps.elixir === undefined ? await elixirKeyFor(storeId) : "";
+  if (r.take_points && steps.elixir === undefined && elixirEnabled(elixirKey)) {
     const ok = await run("Taking back Elixir Points", async () => {
       const spend = eligibleGbp(o.items, o.discount_pence ?? 0);
       const ratio = (r.card_pence + r.gift_pence) / Math.max(1, o.total_pence + o.gift_card_pence);
       const refundGbp = Math.round(spend * Math.min(1, ratio) * 100) / 100;
       if (refundGbp > 0) {
-        const res = await elixirRefund({ orderRef: o.number, refundRef: `refund-${refundId}`, refundGbp });
+        const res = await elixirRefund({ key: elixirKey, orderRef: o.number, refundRef: `refund-${refundId}`, refundGbp });
         if (!res.ok) throw new Business(`Elixir Points could not be taken back (${res.error}). Adjust them in the Elixir dashboard.`);
         steps.elixir = Math.abs(res.points);
       } else steps.elixir = 0;

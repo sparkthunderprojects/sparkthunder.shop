@@ -1,3 +1,4 @@
+import { forgetStoreSecrets } from "@/lib/secrets";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/db/clients";
 
@@ -217,7 +218,7 @@ describe("stock holds at checkout", () => {
 
 describe("fulfilOrder with Elixir Points", () => {
   const fetchMock = vi.fn();
-  beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); vi.stubEnv("ELIXIR_BRAND_KEY", "elx_test"); });
+  beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); vi.stubEnv("ELIXIR_BRAND_KEY", "elx_test"); forgetStoreSecrets("sparkthunder"); });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
   it("adds points once for the order number, and not again on a repeat", async () => {
@@ -243,6 +244,7 @@ describe("fulfilOrder with Elixir Points", () => {
 
   it("does not call Elixir at all without the brand key", async () => {
     vi.stubEnv("ELIXIR_BRAND_KEY", "");
+    forgetStoreSecrets("sparkthunder");
     await fulfilOrder(db, await checkout("cs_e3", [line("tee", 1)]));
     expect(fetchMock).not.toHaveBeenCalled();
   });

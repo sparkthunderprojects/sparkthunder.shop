@@ -1171,3 +1171,8 @@ create table if not exists public.customer_notes (
 alter table public.customer_notes enable row level security;
 drop policy if exists "admin all customer_notes" on public.customer_notes;
 create policy "admin all customer_notes" on public.customer_notes for all using (public.can_admin_store(store_id)) with check (public.can_admin_store(store_id));
+
+-- ============================================================================
+-- Elixir Points (idempotent): each store is its own Elixir brand with its own key
+-- ============================================================================
+alter table public.store_secrets add column if not exists elixir_key text not null default '';

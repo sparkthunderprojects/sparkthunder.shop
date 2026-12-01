@@ -2,7 +2,7 @@ import { getCommerce } from "@/lib/commerce";
 import { notifyOwner } from "@/lib/alerts";
 import { log } from "@/lib/log";
 import { awardPoints, pointsForOrder } from "@/lib/rewards";
-import { eligibleGbp, elixirEarn, elixirEnabled } from "@/lib/elixir";
+import { eligibleGbp, elixirEarn, elixirEnabled, elixirKeyFor } from "@/lib/elixir";
 import type { Db } from "@/lib/db/clients";
 import { giftCardEmail, orderEmail } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
@@ -213,10 +213,11 @@ export async function fulfilOrder(db: Db, s: PaidSession): Promise<{ order: Orde
       }
 
       // 4b. Elixir Points (the cross-brand programme). Never blocks the order: if Elixir cannot be reached the owner is told on the order.
-      if (s.email && state.elixir === undefined && elixirEnabled()) {
+      const elixirKey = s.email && state.elixir === undefined ? await elixirKeyFor(storeId) : "";
+      if (s.email && state.elixir === undefined && elixirEnabled(elixirKey)) {
         const spendGbp = eligibleGbp(payload.lines, moneyOff(payload));
         if (spendGbp > 0) {
-          const r = await elixirEarn({ orderRef: number, email: s.email, spendGbp });
+          const r = await elixirEarn({ key: elixirKey, orderRef: number, email: s.email, spendGbp });
           if (r.ok) { state.elixir = r.points; await save(); }
           else problems.add(`Elixir Points could not be added (${r.error}). Add them from the Elixir dashboard.`);
         }
