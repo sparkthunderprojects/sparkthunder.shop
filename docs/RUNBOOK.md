@@ -108,3 +108,12 @@ The basket shows how many Elixir Points an order would earn, and paid orders add
 - Optional: `ELIXIR_SUPABASE_URL` and `ELIXIR_SUPABASE_ANON_KEY` point at a different Elixir project (the defaults are the My Sparkthunder project).
 - A failure at Elixir never stops an order. The order finishes, the customer is emailed, and the order carries a note starting "Elixir Points could not be added" so the points can be added from the Elixir dashboard.
 - Points are whole pounds of products after discount; gift cards and delivery earn nothing. Each order number is counted once, so repeats cannot double count.
+
+## Automatic deploys (Cloudflare Workers Builds)
+
+Every push to `main` deploys by itself once the repo is connected in Cloudflare (one-time setup):
+
+1. Cloudflare dashboard > Workers & Pages > `sparkthunder-shop` > Settings > Builds > Connect, pick GitHub repo `sparkthunderprojects/sparkthunder.shop`, production branch `main`.
+2. Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`, root directory `/`.
+3. Under Build variables add the `NEXT_PUBLIC_*` values (they are baked in at build time), at least `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL`. Do not set `SPARKTHUNDER_DEMO`.
+4. Save, then push or press "Retry build". Each push after that builds and goes live in a few minutes (see Deployments).
