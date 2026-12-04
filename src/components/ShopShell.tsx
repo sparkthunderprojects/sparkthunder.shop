@@ -27,7 +27,7 @@ import { organizationLd, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { getStore } from "@/lib/store";
 import { getTheme } from "@/lib/theme.server";
-import { CatalogueProvider } from "@/components/CardStyle";
+import { CatalogueProvider, MarketProvider } from "@/components/CardStyle";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getLanguages, getT } from "@/lib/i18n/server";
 import { currentStoreId, DEFAULT_STORE_ID, previewStoreId } from "@/lib/db/stores";
@@ -55,13 +55,14 @@ export async function ShopShell({ children }: { children: React.ReactNode }) {
       <JsonLd data={[organizationLd([...SITE.sameAs, ...settings.sameAs], { name: store.legalName, logo: store.logoUrl }), websiteLd({ name: store.name, description: store.description })]} />
       <LocaleProvider locale={locale} enabled={enabled} brand={original ? null : store.name}>
       <CatalogueProvider on={theme.card === "catalogue"}>
+      <MarketProvider brand={theme.card === "market" ? store.name : null}>
       <CommerceProvider value={{ freeShippingPence: commerce.freeShippingPence, giftWrapPence: commerce.giftWrapPence, codePrefix: commerce.codePrefix, shippingZones: commerce.shippingZones, shippingFlatPence: commerce.shippingFlatPence, shippingCountries: commerce.shippingCountries }}>
       <CurrencyProvider base={SITE.currency} options={commerce.currencies} countries={commerce.shippingCountries}>
       <CartProvider>
         <WishlistProvider>
           <ShopUiProvider>
             {previewing ? <div role="status" style={{ background: "#ffd400", color: "#000", fontSize: 12, padding: "6px 12px", textAlign: "center" }}>Private preview of {store.name}. Only you can see this. <a href="/admin/preview?off=1" style={{ textDecoration: "underline", fontWeight: 700 }}>Exit preview</a></div> : null}
-            {theme.header === "maison" ? null : <AnnouncementBar items={store.announcements} />}
+            {theme.header === "maison" || theme.header === "market" ? null : <AnnouncementBar items={store.announcements} />}
             <Header />
             <main id="main" className="w-full flex-1 px-(--gutter) pb-24">{children}</main>
             {theme.card === "catalogue" && theme.footer === "full" ? null : <Newsletter blurb={nlBlurb} luxe={theme.header === "maison"} />}
@@ -83,6 +84,7 @@ export async function ShopShell({ children }: { children: React.ReactNode }) {
       </CartProvider>
       </CurrencyProvider>
       </CommerceProvider>
+      </MarketProvider>
       </CatalogueProvider>
       </LocaleProvider>
     </>

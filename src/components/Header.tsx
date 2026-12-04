@@ -107,6 +107,34 @@ export async function Header() {
       </header>
     );
   }
+  if (theme.header === "market") {
+    // Fast-fashion marketplace header: logo, wide search pill and icons on the first row, a centred row of links, then a black strip of offers.
+    const links = [{ label: t("nav.new"), href: "/new" }, ...categories.slice(0, 9).map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), ...(products.some((p) => p.comparePricePence) ? [{ label: t("Sale"), href: "/shop?sale=1", sale: true }] : [])] as { label: string; href: string; sale?: boolean }[];
+    const offers = store.announcements.slice(0, 3);
+    return (
+      <header className="sticky top-0 z-40 bg-paper text-ink" data-header="market">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-bolt focus:px-3 focus:py-2">{t("skip")}</a>
+        <div className="mx-auto flex h-14 w-full max-w-[1348px] items-center gap-4 px-4 lg:h-[88px] lg:gap-10 lg:px-0 xl:max-w-[1334px]">
+          <MobileMenu franchises={franchises.map(({ slug, name }) => ({ slug, name }))} categories={categories.map(({ slug, name }) => ({ slug, name }))} />
+          <Link href="/" className="flex shrink-0 items-center lg:w-[141px]" aria-label={t("nav.home", { name: store.name })}>
+            {store.logoUrl ? <Image src={store.logoUrl} alt={store.legalName} width={store.logoWidth} height={store.logoHeight} priority unoptimized className="h-6 w-auto lg:h-7" /> : <span className="text-[22px] font-extrabold leading-none tracking-tight">{store.name}</span>}
+          </Link>
+          <div className="mx-auto hidden w-full max-w-[800px] lg:block"><SearchTrigger wide /></div>
+          <div className="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-3"><div className="lg:hidden"><SearchTrigger icon /></div><div className="hidden lg:block"><RegionFlag /></div><AccountLink /><WishlistLink /><CartLink /></div>
+        </div>
+        <nav aria-label="Primary" className="hidden h-10 items-center justify-center gap-0 lg:flex">
+          {links.map((l) => <Link key={l.href} href={l.href as never} className={`flex h-10 items-center px-3 text-[14px] font-normal uppercase hover:underline hover:underline-offset-4 ${l.sale ? "font-semibold text-[#d33f3f]" : ""}`}>{l.label}</Link>)}
+        </nav>
+        {offers.length > 0 && (
+          <div className="theme-dark bg-black text-white" aria-label={t("Announcements")}>
+            <ul className="mx-auto grid max-w-[1348px] gap-x-6 gap-y-1 px-4 py-2.5 text-center text-[12px] font-normal uppercase leading-snug md:grid-cols-3 md:py-3">
+              {offers.map((a, i) => <li key={i} className={i > 0 ? "hidden md:block" : ""}>{a.href ? <Link href={a.href as never} className="hover:underline">{a.text}</Link> : a.text}</li>)}
+            </ul>
+          </div>
+        )}
+      </header>
+    );
+  }
   if (theme.header === "compact") {
     // One row: logo on the left, plain links in the middle, tools on the right. No mega menu.
     const links = [...franchises.map((f) => ({ label: f.name, href: `/franchises/${f.slug}` })), ...categories.slice(0, franchises.length ? 3 : 6).map((c) => ({ label: c.name, href: `/categories/${c.slug}` })), { label: t("nav.new"), href: "/new" }].slice(0, 7);

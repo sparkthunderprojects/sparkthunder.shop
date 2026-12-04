@@ -9,12 +9,12 @@ import { Price } from "@/components/Currency";
 import { isUpcoming } from "@/lib/launch";
 import { optionGroups, priceRange } from "@/lib/variants";
 import Image from "next/image";
-import { CatBookmark, CatPlus } from "@/components/CatalogueParts";
+import { CatBookmark, CatPlus, MarketHeart } from "@/components/CatalogueParts";
 import type { Product } from "@/lib/types";
 
-type Props = { product: Product; franchiseName?: string; priority?: boolean; variant?: "default" | "flush" | "catalogue" };
+type Props = { product: Product; franchiseName?: string; priority?: boolean; variant?: "default" | "flush" | "catalogue" | "market"; brand?: string };
 
-export function ProductCard({ product, franchiseName, priority = false, variant = "default" }: Props) {
+export function ProductCard({ product, franchiseName, priority = false, variant = "default", brand }: Props) {
   const pct = discountPercent(product);
   const badge = isUpcoming(product.launchAt) ? "Coming soon" : !product.inStock ? "Sold out" : pct ? `-${pct}%` : product.bestSeller ? "Best seller" : product.isNew ? "New" : null;
   const badgeText = badge && badge.startsWith("-") ? badge : badge ? <T text={badge} /> : null;
@@ -51,6 +51,32 @@ export function ProductCard({ product, franchiseName, priority = false, variant 
         </Link>
         <CatBookmark slug={product.slug} name={product.name} />
         {product.inStock && !isUpcoming(product.launchAt) && <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[3/4]"><div className="pointer-events-auto"><CatPlus quick={quick} /></div></div>}
+      </article>
+    );
+  }
+
+  if (variant === "market") {
+    // Edge-to-edge 2:3 photo on light grey with a heart, then brand, name and a price row (sale price in red, old price struck through, percent off).
+    const src = product.images[0] ?? `/art/${product.slug}`;
+    const sale = !!product.comparePricePence && range.max === range.min;
+    return (
+      <article className="pcard pcard-market group relative flex flex-col bg-paper text-ink">
+        <Link href={`/products/${product.slug}`} className="flex w-full flex-col">
+          <div className="relative aspect-[2/3] overflow-hidden bg-[#f2f2f2]">
+            <Image src={src} alt={product.imageAlts?.[0]?.trim() || product.name} fill sizes="(min-width:1024px) 25vw, 50vw" priority={priority} unoptimized={!product.images[0] || src.endsWith(".svg")} className="object-cover" />
+            {(!product.inStock || isUpcoming(product.launchAt)) && <span className="absolute left-3 top-3 bg-ink px-2 py-1 text-[11px] font-semibold uppercase text-paper">{isUpcoming(product.launchAt) ? <T text="Coming soon" /> : <T text="Sold out" />}</span>}
+          </div>
+          <div className="flex min-h-[137px] flex-col px-1 pb-3 pt-[14px] text-[14px] leading-[21px]">
+            {brand ? <span className="font-semibold">{brand}</span> : null}
+            <h3 className="mt-0.5 min-h-[42px] font-normal">{product.name}</h3>
+            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-[14px] leading-[18px]">
+              <span className={`font-semibold ${sale ? "text-[#d33f3f]" : ""}`}>{range.max > range.min ? <T text="From " /> : ""}<Price pence={range.min} /></span>
+              {sale && <s className="font-normal"><Price pence={product.comparePricePence!} /></s>}
+              {sale && pct ? <span className="text-[#d33f3f]">-{pct}%</span> : null}
+            </p>
+          </div>
+        </Link>
+        <MarketHeart slug={product.slug} name={product.name} />
       </article>
     );
   }

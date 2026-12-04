@@ -1,5 +1,5 @@
 // A tiny in-memory stand-in for the parts of the Supabase client the app uses (demo mode only).
-import { OSAKA76, starterSettings } from "@/lib/starters";
+import { OSAKA76, PETTY_LADY, starterSettings } from "@/lib/starters";
 import { CAPS, CAP_COLOURS } from "@/lib/starters-caps";
 import { seedCatalog } from "@/data/seed";
 import { categoryToRow, franchiseToRow, productToRow } from "@/lib/db/mappers";
@@ -31,6 +31,7 @@ function store(): Store {
         { id: "sparkthunder", name: "Sparkthunder Shop", domains: ["localhost", "127.0.0.1", "sparkthunder.shop"], is_default: true, created_at: now },
         { id: "misspetty", name: "Miss Petty", domains: ["petty.localhost", "misspetty.com"], is_default: false, created_at: now },
         { id: "osaka76", name: "Osaka76", domains: ["osaka76.localhost"], is_default: false, created_at: now },
+        { id: "petty-lady", name: "Petty Lady", domains: ["pettylady.localhost"], is_default: false, created_at: now },
       ],
     };
     // SPARKTHUNDER_DEMO_ORDER=1 adds one paid order (for trying shipping and refunds without a payment account).
@@ -79,6 +80,23 @@ function store(): Store {
         { store_id: O, slug: "streetwear-hats", name: "Caps & Hats", description: "Shop caps and hats from Osaka76. From structured baseball caps and truckers to washed bucket hats and ribbed beanies, every piece is cut from premium materials with refined detailing. Whether you want a Castle Cap classic or something new from the Winter 76 drop, find headwear that finishes the fit.", image: "", launch_at: null, product_slugs: hats.map((h) => h[0]), sort_order: 3, published: true },
         { store_id: O, slug: "bestsellers", name: "Bestsellers", description: "What everyone is wearing.", image: "", launch_at: null, product_slugs: clothes.filter((c) => c[5]).map((c) => c[0]), sort_order: 2, published: true },
       );
+    }
+    // A fourth store: Petty Lady, a fast-fashion marketplace (wide search header, offers strip, edge-to-edge grid with sale prices).
+    {
+      const L = "petty-lady";
+      const F = g.__sparkFake; const lset = starterSettings(PETTY_LADY, "Petty Lady");
+      F.settings.push({ store_id: L, key: "store", value: lset.store }, { store_id: L, key: "theme", value: lset.theme });
+      F.franchises.push(...PETTY_LADY.franchises.map((f, i) => ({ store_id: L, ...f, sort_order: i + 1, updated_at: now })));
+      F.categories.push(...PETTY_LADY.categories.map((c, i) => ({ store_id: L, ...c, sort_order: i + 1, updated_at: now })));
+      const sizes = ["6", "8", "10", "12", "14", "16"];
+      const items: [string, string, string, number, number | null, boolean][] = [
+        ["polka-dot-mesh-maxi-dress", "Polka Dot Mesh Ruched Halterneck Maxi Dress", "dresses", 2520, 3600, true], ["diamante-halterneck-dress", "Diamante Embellished Halterneck Dress", "dresses", 3500, 5000, true], ["sequin-wrap-midaxi-dress", "Matte Sequin Wrap Midaxi Dress", "dresses", 2660, 3800, false], ["lace-cape-mini-dress", "Lace Cape Detail Mini Dress", "dresses", 2240, 3200, true],
+        ["satin-cowl-slip-dress", "Satin Cowl Neck Slip Dress", "dresses", 2800, null, true], ["corset-bodysuit", "Boned Corset Bodysuit", "tops", 1800, 2400, false], ["ribbed-knit-top", "Ribbed Knit Crop Top", "tops", 1200, null, false], ["tailored-co-ord-set", "Tailored Blazer and Trouser Co-ord", "co-ords", 5500, 7500, true],
+        ["faux-fur-coat", "Oversized Faux Fur Coat", "coats-jackets", 6500, 9000, false], ["block-heel-boots", "Block Heel Knee High Boots", "shoes", 3800, 5400, true], ["chain-shoulder-bag", "Chain Strap Shoulder Bag", "accessories", 1500, null, false], ["pearl-drop-earrings", "Pearl Drop Earrings", "accessories", 800, 1200, false],
+      ];
+      const base = { store_id: L, details: [], images: [], in_stock: true, published: true, created_at: now, updated_at: now, track_stock: true, low_stock_threshold: 5, bundle_items: [], tags: [], image_alts: [], option_swatches: {} };
+      for (const [slug, name, cat, price, was, isNew] of items) F.products.push({ ...base, slug, sku: `PL-${slug.replace(/-/g, "").slice(0, 10)}`.toUpperCase(), name, franchise_slug: "petty-lady", category_slug: cat, price_pence: price, compare_price_pence: was, short_description: `${name}.`, description: `${name} from Petty Lady.`, is_new: isNew, is_featured: isNew, stock_qty: 60, option_names: ["Size"],
+        variants: sizes.map((z) => ({ name: z, sku: `PL-${slug.replace(/-/g, "").slice(0, 8)}-${z}`.toUpperCase(), stockQty: 8 })) });
     }
     // Load testing: SPARKTHUNDER_DEMO_STORES=100 adds that many small stores (s1.localhost ... sN.localhost), each with its own products.
     const extra = Math.min(500, Number(process.env.SPARKTHUNDER_DEMO_STORES) || 0);

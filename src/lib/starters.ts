@@ -104,7 +104,32 @@ export const MISSPETTY: Starter = {
   ],
 };
 
-export const STARTERS: Starter[] = [OSAKA76, MISSPETTY];
+export const PETTY_LADY: Starter = {
+  id: "petty-lady", name: "Petty Lady", blurb: "Fast fashion marketplace: wide search bar header, a row of links, a black offers strip, edge-to-edge four-column grid with sale prices, dresses, tops, co-ords, shoes and accessories.",
+  store: {
+    name: "Petty Lady", legalName: "Petty Lady", tagline: "Fashion for every night out", heroHeading: "Petty Lady",
+    description: "New dresses, tops, co-ords and shoes every week, at prices that make sense.",
+    logoUrl: "", logoWidth: 0, logoHeight: 0, logoLabel: "",
+    accent: "#d33f3f", dark: "#000000", light: "#ffffff", text: "#000000", font: "modern", radius: 0, uppercaseButtons: true,
+    announcements: [{ text: "Mystery discount: up to 20% off with code PETTY20", href: "" }, { text: "Winter deals: 30% off almost everything", href: "/shop" }, { text: "Free delivery on orders over 50 pounds", href: "" }],
+  },
+  theme: {
+    header: "market", card: "market", productPage: "split", footer: "full",
+    home: [{ id: "slides", on: true }, { id: "new", on: true }, { id: "categories", on: true }, { id: "featured", on: true }, { id: "story", on: false }, { id: "loyalty", on: false }, { id: "hero", on: false }, { id: "characters", on: false }, { id: "gift-cards", on: false }, { id: "split", on: false }],
+  },
+  franchises: [{ slug: "petty-lady", name: "Petty Lady", tagline: "The main range", description: "Everything from the Petty Lady studio.", accent: "#d33f3f" }],
+  categories: [
+    { slug: "dresses", name: "Dresses", description: "Mini, midi and maxi dresses for every occasion." },
+    { slug: "tops", name: "Tops", description: "Bodysuits, corsets, knits and basics." },
+    { slug: "co-ords", name: "Co-ords", description: "Matching sets, ready to wear." },
+    { slug: "coats-jackets", name: "Coats and jackets", description: "Outerwear for the cold months." },
+    { slug: "shoes", name: "Shoes", description: "Heels, boots and trainers." },
+    { slug: "accessories", name: "Accessories", description: "Bags, jewellery and finishing touches." },
+  ],
+  collections: [{ slug: "new-in", name: "New in", description: "This week's arrivals." }, { slug: "sale", name: "Sale", description: "Reduced to clear." }],
+};
+
+export const STARTERS: Starter[] = [OSAKA76, MISSPETTY, PETTY_LADY];
 export const starterById = (id: string) => STARTERS.find((s) => s.id === id) ?? null;
 
 /** The settings a starter writes, cleaned the same way the admin cleans them on save. */

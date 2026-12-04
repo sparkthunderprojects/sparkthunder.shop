@@ -4,7 +4,7 @@ import { useT } from "@/components/LocaleProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
 import { useMoney } from "@/components/Currency";
-import { useCatalogue } from "@/components/CardStyle";
+import { useCatalogue, useMarket } from "@/components/CardStyle";
 import type { Product } from "@/lib/types";
 
 type Sort = "featured" | "newest" | "price-asc" | "price-desc" | "name";
@@ -62,6 +62,7 @@ export function Listing({ products, franchiseNames, categoryNames = {}, priority
 }) {
   const money = useMoney();
   const cat = useCatalogue();
+  const market = useMarket();
   const { t } = useT();
   const [sort, setSort] = useState<Sort>("featured");
   const [franchise, setFranchise] = useState("all");
@@ -219,8 +220,8 @@ export function Listing({ products, franchiseNames, categoryNames = {}, priority
       {shown.length === 0 ? (
         <p className="serif mt-8 text-xl text-muted">{t("Nothing matches those filters.")} <button onClick={reset} className="font-bold text-ink underline underline-offset-4">{t("Clear them")}</button> {t("to see everything.")}</p>
       ) : (
-        <div className={`${cat ? "mt-0 -mx-(--gutter) grid gap-y-[35px] " + CAT_CLASS[view] : "mt-6 grid"} transition-opacity duration-150 ${busy ? "opacity-40" : "opacity-100"} ${cat ? "" : flush ? `pgrid -mx-(--gutter) border-l border-t border-ink/15 ${FLUSH_CLASS[view]}` : VIEW_CLASS[view]}`}>
-          {shown.map((p, i) => <ProductCard key={p.slug} product={p} variant={cat ? "catalogue" : flush ? "flush" : "default"} franchiseName={franchiseNames[p.franchiseSlug]} priority={i < priorityCount} />)}
+        <div className={`${market !== null ? "mt-4 -mx-(--gutter) grid gap-y-4 gap-x-px grid-cols-2 lg:grid-cols-4" : cat ? "mt-0 -mx-(--gutter) grid gap-y-[35px] " + CAT_CLASS[view] : "mt-6 grid"} transition-opacity duration-150 ${busy ? "opacity-40" : "opacity-100"} ${cat || market !== null ? "" : flush ? `pgrid -mx-(--gutter) border-l border-t border-ink/15 ${FLUSH_CLASS[view]}` : VIEW_CLASS[view]}`}>
+          {shown.map((p, i) => <ProductCard key={p.slug} product={p} variant={market !== null ? "market" : cat ? "catalogue" : flush ? "flush" : "default"} brand={market ?? undefined} franchiseName={franchiseNames[p.franchiseSlug]} priority={i < priorityCount} />)}
         </div>
       )}
 

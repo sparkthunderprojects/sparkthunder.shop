@@ -13,6 +13,7 @@ export const search: Phrase[] = [
   ["(no matches for “{term}”)", "(aucun résultat pour « {term} »)", "(keine Treffer für „{term}“)", "(sin resultados para «{term}»)"],
   ["Products", "Produits", "Artikel", "Productos"],
   ["Sold out", "Épuisé", "Ausverkauft", "Agotado"],
+  ["Sale", "Soldes", "Sale", "Rebajas"],
   ["No quick matches for “{term}”. Press Enter to search everything.", "Aucun résultat rapide pour « {term} ». Appuyez sur Entrée pour tout rechercher.", "Keine Schnelltreffer für „{term}“. Drücken Sie die Eingabetaste, um alles zu durchsuchen.", "Sin coincidencias rápidas para «{term}». Pulsa Intro para buscarlo todo."],
   ["See all {n} results for “{term}”", "Voir les {n} résultats pour « {term} »", "Alle {n} Ergebnisse für „{term}“ ansehen", "Ver los {n} resultados de «{term}»"],
   ["See the 1 result for “{term}”", "Voir le résultat pour « {term} »", "Das Ergebnis für „{term}“ ansehen", "Ver el resultado de «{term}»"],

@@ -4,8 +4,8 @@ import { DEFAULT_STORE, normaliseStore, type FontPreset, type StoreSettings } fr
  * A store's layout choices, kept next to its colours and fonts. Stored per store as one JSON setting (key "theme"),
  * so every brand can look and feel different without separate code.
  */
-export const HEADERS = ["classic", "compact", "slim", "maison"] as const;
-export const CARDS = ["bordered", "soft", "minimal", "catalogue"] as const;
+export const HEADERS = ["classic", "compact", "slim", "maison", "market"] as const;
+export const CARDS = ["bordered", "soft", "minimal", "catalogue", "market"] as const;
 export const PRODUCT_PAGES = ["split", "stacked"] as const;
 export const FOOTERS = ["full", "compact"] as const;
 export const HOME_SECTION_IDS = ["split", "hero", "slides", "categories", "characters", "featured", "new", "story", "loyalty", "gift-cards", "campaign", "journal", "rewards"] as const;
@@ -51,8 +51,8 @@ export type LookbookTile = { image: string; title: string; caption: string; href
 export type HeroBanner = { eyebrow?: string; image: string; headline: string; text: string; label1: string; href1: string; label2: string; href2: string };
 
 export const LABELS = {
-  header: { classic: "Classic: centred logo with a menu of franchises underneath", compact: "Compact: logo on the left, links in one row", maison: "Maison: scrolling ticker, light header with MENU, centred logo and a row of links", slim: "Slim: 46px bar with small links either side of a centred logo" },
-  card: { bordered: "Bordered: image in a thin frame", soft: "Soft: tinted cards with rounded corners", minimal: "Minimal: no frame, text on the left", catalogue: "Catalogue: edge-to-edge 3:4 tiles, title and price underneath (also restyles collection pages)" },
+  header: { classic: "Classic: centred logo with a menu of franchises underneath", compact: "Compact: logo on the left, links in one row", maison: "Maison: scrolling ticker, light header with MENU, centred logo and a row of links", slim: "Slim: 46px bar with small links either side of a centred logo", market: "Market: logo, wide search bar and icons, a row of links underneath, then a black offers strip" },
+  card: { bordered: "Bordered: image in a thin frame", soft: "Soft: tinted cards with rounded corners", minimal: "Minimal: no frame, text on the left", catalogue: "Catalogue: edge-to-edge 3:4 tiles, title and price underneath (also restyles collection pages)", market: "Market: edge-to-edge 2:3 photos in four columns, brand, name and price with sale price underneath" },
   productPage: { split: "Side by side: photos left, details right", stacked: "Stacked: big photos on top, details centred below" },
   footer: { full: "Full: logo, description and link columns", compact: "Compact: one tidy row" },
 } as const;

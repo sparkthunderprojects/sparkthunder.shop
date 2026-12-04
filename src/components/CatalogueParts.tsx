@@ -28,3 +28,15 @@ export function CatPlus({ quick }: { quick: QuickProduct }) {
     </button>
   );
 }
+
+/** Heart in the top-right of a Market tile: a white circle that fills when the product is a favourite. */
+export function MarketHeart({ slug, name }: { slug: string; name: string }) {
+  const { has, toggle } = useWishlist();
+  const { t } = useT();
+  const on = has(slug);
+  return (
+    <button type="button" onClick={() => toggle(slug)} aria-pressed={on} aria-label={on ? t("Remove {name} from favourites", { name }) : t("Add {name} to favourites", { name })} className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-[0_0_0_1px_rgba(0,0,0,.06)]">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.5 2.6c0 5.6-7.5 10.2-7.5 10.2z" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+    </button>
+  );
+}
