@@ -4,11 +4,12 @@ import { useT } from "@/components/LocaleProvider";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isPlaceholderArt } from "@/lib/card";
-import { useCatalogue } from "@/components/CardStyle";
+import { useCatalogue, useMarket } from "@/components/CardStyle";
 
 /** Main image with hover zoom, thumbnails when there are several photos, and a full-screen lightbox. */
 export function ProductGallery({ images, name, sizes, alts = [] }: { images: string[]; name: string; sizes: string; alts?: string[] }) {
   const cat = useCatalogue();
+  const market = useMarket() !== null;
   const [idx, setIdx] = useState(0);
   const { t } = useT();
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
@@ -53,7 +54,24 @@ export function ProductGallery({ images, name, sizes, alts = [] }: { images: str
 
   return (
     <div className={cat ? "h-full" : "self-start"}>
-      {cat ? (
+      {market ? (
+        <div className="flex flex-col-reverse gap-3 lg:flex-row lg:gap-4" data-pdp-gallery="market">
+          {many && (
+            <ul className="flex gap-2 overflow-x-auto lg:w-[72px] lg:shrink-0 lg:flex-col lg:overflow-visible" aria-label={t("Product photos")}>
+              {images.map((src, i) => (
+                <li key={src} className="w-16 shrink-0 lg:w-full">
+                  <button type="button" onClick={() => { setExtra(null); setIdx(i); }} aria-label={t("Show photo {n}", { n: i + 1 })} aria-current={i === idx} className={`block w-full border ${i === idx ? "border-ink" : "border-transparent hover:border-ink/40"}`}>
+                    <Image src={src} alt="" width={144} height={216} unoptimized={isPlaceholderArt(src)} className="aspect-[2/3] w-full bg-[#f2f2f2] object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" onClick={() => setLight(true)} aria-label={t("Open {name} image full screen", { name })} className="relative block aspect-[2/3] w-full cursor-zoom-in overflow-hidden bg-[#f2f2f2] lg:max-w-[512px]">
+            <Image src={shown} alt={extra ? t("{name} - selected option", { name }) : alt(idx)} fill sizes={sizes} priority={idx === 0} unoptimized={isPlaceholderArt(shown)} className="object-cover" />
+          </button>
+        </div>
+      ) : cat ? (
         <div className="relative h-full min-h-[60svh] bg-[#f7f7f7]" data-pdp-gallery>
           <button type="button" onClick={() => setLight(true)} aria-label={t("Open {name} image full screen", { name })} className="absolute inset-0 block cursor-zoom-in">
             <Image src={shown} alt={extra ? t("{name} - selected option", { name }) : alt(idx)} fill sizes={sizes} priority={idx === 0} unoptimized={isPlaceholderArt(shown)} className="object-contain p-[6%]" />

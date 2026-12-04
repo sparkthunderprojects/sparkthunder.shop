@@ -6,7 +6,7 @@ import Link from "@/components/LocaleLink";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BuyBox } from "@/components/BuyBox";
-import { toQuick } from "@/lib/card";
+import { discountPercent, toQuick } from "@/lib/card";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
@@ -118,6 +118,9 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   }
 
   const stacked = theme.productPage === "stacked";
+  const mk = theme.card === "market";
+  const store = await getStore();
+  const pct = discountPercent(product);
   const cat = theme.card === "catalogue"; // the reference layout: full-height gallery left, narrow details column right
   const stats = await getSalesStats();
   const partners = (stats.together[product.slug] ?? [])
@@ -159,21 +162,32 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         ]} />
       </div>}
 
-      <div className={cat ? "-mx-(--gutter) -mt-[46px] grid lg:grid-cols-2" : stacked ? "mx-auto mt-8 grid max-w-3xl gap-10" : "mt-8 grid gap-12 lg:grid-cols-[1.1fr_1fr]"} data-pdp={cat ? "catalogue" : theme.productPage}>
+      <div className={cat ? "-mx-(--gutter) -mt-[46px] grid lg:grid-cols-2" : mk ? "mt-6 grid gap-8 lg:grid-cols-[minmax(0,600px)_446px] lg:justify-center lg:gap-12" : stacked ? "mx-auto mt-8 grid max-w-3xl gap-10" : "mt-8 grid gap-12 lg:grid-cols-[1.1fr_1fr]"} data-pdp={cat ? "catalogue" : theme.productPage}>
         {cat ? (
           <div className="relative h-[125vw] max-h-[100svh] lg:sticky lg:top-0 lg:h-[100svh] lg:max-h-none">
             <ProductGallery images={gallery} alts={product.imageAlts} name={product.name} sizes="(min-width:1024px) 50vw, 100vw" />
           </div>
         ) : <ProductGallery images={gallery} alts={product.imageAlts} name={product.name} sizes={stacked ? "(min-width:768px) 48rem, 100vw" : "(min-width:1024px) 55vw, 100vw"} />}
 
-        <div className={cat ? "px-(--gutter) pb-16 pt-8 lg:mx-auto lg:w-[472px] lg:max-w-full lg:px-0 lg:pt-[95px]" : stacked ? "" : "lg:pt-2"}>
-          {!cat && franchise && (
+        <div className={mk ? "lg:pt-0" : cat ? "px-(--gutter) pb-16 pt-8 lg:mx-auto lg:w-[472px] lg:max-w-full lg:px-0 lg:pt-[95px]" : stacked ? "" : "lg:pt-2"}>
+          {!cat && !mk && franchise && (
             <Link href={`/franchises/${franchise.slug}`} className="inline-flex items-center gap-2 font-bold hover:underline hover:underline-offset-4">
               <span className="inline-block h-3 w-3" style={{ background: "var(--color-world)" }} aria-hidden />
               {franchise.name}
             </Link>
           )}
-          {cat ? (
+          {mk ? (
+            <>
+              <p className="text-sm font-bold">{store.name}</p>
+              <h1 className="mt-1 text-xl font-medium leading-snug">{nb(product.name)}</h1>
+              <p className="mt-3 flex flex-wrap items-baseline gap-2.5">
+                <span className={`text-lg font-semibold ${product.comparePricePence ? "text-[#d33f3f]" : ""}`}><Price pence={product.pricePence} /></span>
+                {product.comparePricePence && <s className="text-sm text-muted"><Price pence={product.comparePricePence} /></s>}
+                {pct ? <span className="text-sm font-semibold text-[#d33f3f]">-{pct}%</span> : null}
+              </p>
+              {reviews.count > 0 && <p className="mt-2 text-xs text-muted"><a href="#reviews" className="inline-flex items-center gap-1.5"><span aria-hidden className="text-sm tracking-[0.1em] text-ink">{"★".repeat(Math.round(reviews.average))}</span>{reviews.count} {t("Reviews").toLowerCase()}</a></p>}
+            </>
+          ) : cat ? (
             <>
               <div className="flex items-baseline justify-between gap-6 text-xs">
                 <h1 className="font-medium">{nb(product.name)}</h1>

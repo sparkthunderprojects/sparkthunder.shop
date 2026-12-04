@@ -10,12 +10,13 @@ import { SizeGuide } from "@/components/SizeGuide";
 import { StockAlertForm } from "@/components/StockAlertForm";
 import { Countdown, useNow } from "@/components/Countdown";
 import { isUpcoming } from "@/lib/launch";
-import { useCatalogue } from "@/components/CardStyle";
+import { useCatalogue, useMarket } from "@/components/CardStyle";
 
 /** Option pickers (size, colour...), quantity and add-to-basket for one product. Used by quick view and the product page. */
 export function BuyBox({ product, onAdded }: { product: QuickProduct; onAdded?: () => void }) {
   const money = useMoney();
   const cat = useCatalogue();
+  const market = useMarket() !== null;
   const { t } = useT();
   const { add } = useCart();
   const id = useId();
@@ -67,8 +68,8 @@ export function BuyBox({ product, onAdded }: { product: QuickProduct; onAdded?: 
   return (
     <div>
       {vs.length > 0 ? og.groups.map((g, gi) => (
-        <fieldset key={og.labels[gi]} className={cat ? "mb-6" : "mb-5"}>
-          <legend className={`mb-2 flex w-full items-center gap-2 ${cat ? "text-xs font-bold" : "font-bold"}`}>{t(og.labels[gi])}{picked[gi] ? <span className={`font-normal text-muted ${cat ? "text-xs uppercase" : ""}`}>{picked[gi]}</span> : null}{og.labels[gi] === "Size" && product.categorySlug === "apparel" ? <span className="ml-auto font-normal"><SizeGuide /></span> : null}</legend>
+        <fieldset key={og.labels[gi]} className={cat ? "mb-6" : market ? "mb-5 text-sm" : "mb-5"}>
+          <legend className={`mb-2 flex w-full items-center gap-2 ${cat ? "text-xs font-bold" : market ? "font-semibold" : "font-bold"}`}>{t(og.labels[gi])}{picked[gi] ? <span className={`font-normal text-muted ${cat ? "text-xs uppercase" : ""}`}>{picked[gi]}</span> : null}{og.labels[gi] === "Size" && product.categorySlug === "apparel" ? <span className="ml-auto font-normal"><SizeGuide /></span> : null}</legend>
           <div className="flex flex-wrap gap-2">
             {g.map((value) => {
               const ok = optionAvailable(gi, value), on = picked[gi] === value, swatch = product.swatches?.[value];
@@ -80,7 +81,7 @@ export function BuyBox({ product, onAdded }: { product: QuickProduct; onAdded?: 
               );
               return (
                 <button key={value} type="button" aria-pressed={on} disabled={!ok} onClick={() => { setWarn(false); setPicked((p) => p.map((x, i) => (i === gi ? value : x))); }}
-                  className={cat ? `h-10 min-w-[55px] border px-3 text-xs uppercase transition-colors ${on ? "border-ink bg-ink text-paper" : "border-ink/20 hover:border-ink"} ${ok ? "" : "cursor-not-allowed line-through opacity-35"}` : `min-w-12 border-2 px-3 py-2 font-bold transition-colors ${on ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-ink"} ${ok ? "" : "cursor-not-allowed line-through opacity-35"}`}>{value}</button>
+                  className={market ? `h-[50px] min-w-[53px] border px-3 text-sm transition-colors ${on ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-ink"} ${ok ? "" : "cursor-not-allowed line-through opacity-35"}` : cat ? `h-10 min-w-[55px] border px-3 text-xs uppercase transition-colors ${on ? "border-ink bg-ink text-paper" : "border-ink/20 hover:border-ink"} ${ok ? "" : "cursor-not-allowed line-through opacity-35"}` : `min-w-12 border-2 px-3 py-2 font-bold transition-colors ${on ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-ink"} ${ok ? "" : "cursor-not-allowed line-through opacity-35"}`}>{value}</button>
               );
             })}
           </div>
@@ -89,7 +90,17 @@ export function BuyBox({ product, onAdded }: { product: QuickProduct; onAdded?: 
       {chosen && (chosen.pricePence !== undefined && chosen.pricePence !== product.pricePence || (compare && compare > price)) ? <p className="mb-3 text-sm text-muted">{t("Price for this option:")} <b className="text-ink">{money(price)}</b>{compare && compare > price ? <s className="ml-2">{money(compare)}</s> : null}</p> : null}
       {warn ? <p role="alert" className="mb-3 font-bold text-red-600">{t("Please choose {options} first.", { options: og.labels.map((l) => t(l).toLowerCase()).join(t(" and ")) })}</p> : null}
       {chosen && !avail(chosen) ? <div className="mb-4"><p className="mb-3 font-bold text-red-600">{t("That option is sold out.")}</p><StockAlertForm slug={product.slug} variant={chosen.name} label={`${product.name} (${chosen.name})`} /></div> : chosen && product.trackStock && chosen.stockQty <= product.lowStockThreshold ? <p className="mb-3 text-sm font-bold text-amber-500">{t("Only {n} left", { n: chosen.stockQty })}</p> : null}
-      {cat ? (
+      {market ? (
+        <div>
+          <div className="mb-4 flex items-center gap-3 text-sm">
+            <label className="font-semibold" htmlFor={`${id}-q`}>{t("Quantity")}</label>
+            <select id={`${id}-q`} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="h-10 border border-ink/25 bg-paper px-2">
+              {Array.from({ length: Math.min(10, chosen && product.trackStock ? Math.max(1, chosen.stockQty) : 10) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+          <button type="button" onClick={submit} disabled={sold} className="flex h-[50px] w-full items-center justify-center bg-[#444] text-base font-semibold text-white hover:bg-ink disabled:opacity-50" aria-live="polite">{sold ? t("Sold out") : added ? t("Added to bag") : t("Add to bag")}</button>
+        </div>
+      ) : cat ? (
         <div>
           <div className="mb-4 flex items-center gap-3 text-xs">
             <label className="font-bold" htmlFor={`${id}-q`}>{t("Quantity")}</label>

@@ -18,6 +18,8 @@ export const cart: Phrase[] = [
   ["Quantity", "Quantité", "Menge", "Cantidad"],
   ["Added to basket", "Ajouté au panier", "In den Warenkorb gelegt", "Añadido a la cesta"],
   ["Add to basket", "Ajouter au panier", "In den Warenkorb", "Añadir a la cesta"],
+  ["Add to bag", "Ajouter au sac", "In die Tasche", "Añadir a la bolsa"],
+  ["Added to bag", "Ajouté au sac", "In die Tasche gelegt", "Añadido a la bolsa"],
   ["You’re {amount} away from free shipping", "Plus que {amount} pour la livraison gratuite", "Noch {amount} bis zum kostenlosen Versand", "Te faltan {amount} para el envío gratis"],
   ["You’ve unlocked free shipping", "Vous bénéficiez de la livraison gratuite", "Sie erhalten kostenlosen Versand", "Has conseguido el envío gratis"],
   ["Progress to free shipping", "Progression vers la livraison gratuite", "Fortschritt zum kostenlosen Versand", "Progreso hacia el envío gratis"],
